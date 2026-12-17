@@ -1,0 +1,187 @@
+---
+import type { FlowIcon } from "../../data/products";
+
+/**
+ * A product workflow drawn as nodes on a rail — across on desktop, down the
+ * left on a phone. `scripts/showcase.ts` adds `.is-run` when the flow comes
+ * into view and the rail fills node by node; without JS, under reduced
+ * motion, or once run, it is simply drawn lit.
+ *
+ * Nodes carry their step number, or a small drawn glyph when the data gives
+ * one (Fleet Management's devices and data). The glyphs are inline paths
+ * with no ids, so the hidden copies of other products cannot blank them.
+ */
+interface Props {
+  label: string;
+  steps: string[];
+  icons?: FlowIcon[];
+}
+
+const { label, steps, icons } = Astro.props;
+
+const glyph: Record<FlowIcon, string> = {
+  vehicle:
+    '<path d="M4.5 15 6.4 9.9A2 2 0 0 1 8.3 8.6h7.4a2 2 0 0 1 1.9 1.3L19.5 15"/><rect x="3" y="15" width="18" height="4.5" rx="1.5"/><path d="M7 21v-1.5M17 21v-1.5"/>',
+  device:
+    '<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
+  data: '<path d="M5 20v-5M10 20V10M15 20v-7M20 20V5"/>',
+  platform:
+    '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 8h18M9 21h6M12 17v4"/>',
+};
+---
+
+<div class:list={["flow", { "flow--icons": !!icons }]} data-sc-flow style={`--n:${steps.length}`}>
+  <p class="flow__label">{label}</p>
+  <ol class="flow__list">
+    {steps.map((step, i) => (
+      <li class="flow__step" style={`--i:${i}`}>
+        <span class="flow__node" aria-hidden="true">
+          {icons?.[i] ? (
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={glyph[icons[i]]} />
+          ) : (
+            <span class="flow__num">{String(i + 1).padStart(2, "0")}</span>
+          )}
+        </span>
+        {i < steps.length - 1 && <span class="flow__rail" aria-hidden="true"><i class="flow__fill"></i></span>}
+        <span class="flow__text">{step}</span>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .flow {
+    --node: 44px;
+    --step-t: 180ms;
+  }
+
+  .flow--icons {
+    --node: 52px;
+  }
+
+  .flow__label {
+    margin-bottom: 20px;
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: var(--tr-eyebrow-md);
+    text-transform: uppercase;
+    color: var(--c-accent);
+  }
+
+  .flow__list {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .flow__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .flow__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 12px;
+    background: var(--c-accent);
+    color: var(--c-surface);
+    box-shadow: 0 8px 20px -10px rgba(131, 77, 251, 0.7);
+    transition:
+      background-color 0.4s var(--ease-out),
+      color 0.4s var(--ease-out),
+      box-shadow 0.4s var(--ease-out);
+    transition-delay: calc(var(--i) * var(--step-t));
+  }
+
+  .flow__num {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The rail runs from this node's right edge to the next node's left edge:
+     a step is one grid column and the gap, less one node. */
+  .flow__rail {
+    position: absolute;
+    top: calc(var(--node) / 2 - 1px);
+    left: calc(var(--node) + 6px);
+    width: calc(100% + 12px - var(--node) - 12px);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--c-eyebrow-border);
+  }
+
+  .flow__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--c-accent);
+    transform-origin: 0 50%;
+    transition: scale 0.45s var(--ease-out);
+    transition-delay: calc(var(--i) * var(--step-t) + 120ms);
+  }
+
+  .flow__text {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-ink);
+  }
+
+  /* Waiting state — only while the script is running and has not yet seen
+     the flow. */
+  :global(html.gsap-ready) .flow:not(.is-run) .flow__node {
+    background: var(--c-eyebrow-bg);
+    color: var(--c-accent);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  :global(html.gsap-ready) .flow:not(.is-run) .flow__fill {
+    scale: 0 1;
+  }
+
+  /* Down the left once five steps no longer fit across. */
+  @media (max-width: 700px) {
+    .flow__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .flow__step {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .flow__rail {
+      top: calc(var(--node) + 4px);
+      left: calc(var(--node) / 2 - 1px);
+      width: 2px;
+      height: calc(100% + 16px - var(--node) - 8px);
+    }
+
+    .flow__fill {
+      transform-origin: 50% 0;
+    }
+
+    :global(html.gsap-ready) .flow:not(.is-run) .flow__fill {
+      scale: 1 0;
+    }
+
+    .flow__text {
+      font-size: var(--fs-body);
+      line-height: 22px;
+    }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+/**
+ * nuLyft Work — the product showcase, opening on its first product
+ * (Cortex). Published as work.nulyfttech.com/, which `vercel.json` sends to
+ * /cortex; see `components/showcase/ShowcasePage.astro`.
+ */
+import ShowcasePage from "../../components/showcase/ShowcasePage.astro";
+import { defaultProduct } from "../../data/products";
+---
+
+<ShowcasePage active={defaultProduct.slug} />

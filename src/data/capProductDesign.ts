@@ -426,7 +426,7 @@ export const projects: Project[] = [
       { label: "Scope", value: "Automotive Marketplace" },
       { label: "Business Type", value: "B2C" },
     ],
-    href: "/work/nxtdealer",
+    href: "/studio/nxtdealer",
     media: {
       kind: "phones",
       phones: [

@@ -1,0 +1,438 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Nav from "../Nav.astro";
+import CtaFooter from "../sections/CtaFooter.astro";
+import HeroBackdrop from "../ui/HeroBackdrop.astro";
+import ProductPanel from "./ProductPanel.astro";
+import {
+  MAIN_ORIGIN,
+  WORK_ORIGIN,
+  productCanonical,
+  productNumber,
+  productPath,
+  products,
+} from "../../data/products";
+
+/**
+ * nuLyft Work — the product showcase. `/work` and `/work/<slug>` both render
+ * this, differing only in which product is open.
+ *
+ * Desktop (>= 1081): a product selector on a rail that stays in view (a
+ * ScrollTrigger pin — `position: sticky` does not engage under
+ * ScrollSmoother, the legal pages' rail has the same note) beside one
+ * continuous product story. Below 1081 the selector becomes a three-up
+ * switch above the story.
+ *
+ * Every product's story is in the page and the selector links are real
+ * routes, so without JS each one is an ordinary page load; with it,
+ * `scripts/showcase.ts` swaps the story in place, keeps the URL, title and
+ * metadata in step, and answers back / forward.
+ */
+interface Props {
+  active: string;
+}
+
+const { active } = Astro.props;
+const current = products.find((p) => p.slug === active) ?? products[0];
+const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: productPath(p.slug) }));
+---
+
+<BaseLayout title={current.seo.title} description={current.seo.description} canonical={productCanonical(current.slug)}>
+  <Nav slot="overlay" />
+
+  <section
+    class="sc"
+    data-showcase
+    data-active={current.slug}
+    data-default={products[0].slug}
+    data-work-host={new URL(WORK_ORIGIN).hostname}
+    data-main-origin={MAIN_ORIGIN}
+  >
+    <div class="sc__ground" aria-hidden="true">
+      <HeroBackdrop variant="page" />
+    </div>
+
+    <div class="container sc__inner">
+      {/* --- selector: desktop rail ------------------------------------- */}
+      <aside class="sc__aside">
+        <div class="sc__rail" data-sc-rail>
+          <p class="sc__rail-title">Product showcase</p>
+          <p class="sc__rail-body">Product innovations, engineering capabilities and practical AI, built by nuLyft.</p>
+
+          <nav class="sc__nav" aria-label="Products">
+            <ol>
+              {items.map(({ p, num, href }) => (
+                <li>
+                  <a
+                    class:list={["sc__item", { "is-active": p.slug === current.slug }]}
+                    href={href}
+                    data-sc-link={p.slug}
+                    aria-current={p.slug === current.slug ? "page" : undefined}
+                  >
+                    <span class="sc__item-num">{num}</span>
+                    <span class="sc__item-copy">
+                      <span class="sc__item-name">{p.nav?.name ?? p.name}</span>
+                      <span class="sc__item-cat">{p.nav?.category ?? p.category}</span>
+                      {p.nav?.tag && <span class="sc__tag">{p.nav.tag}</span>}
+                    </span>
+                    <span class="sc__item-arrow" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <p class="sc__rail-note">Explore our products and upcoming innovations.</p>
+        </div>
+      </aside>
+
+      {/* --- selector: tablet and phone --------------------------------- */}
+      <div class="sc__top">
+        <div class="sc__top-head">
+          <p class="sc__rail-title">Product showcase</p>
+          <p class="sc__top-note">Explore our products and upcoming innovations.</p>
+        </div>
+        <nav class="sc__switch" aria-label="Products" data-sc-switch>
+          <ol style={`--n:${items.length}`}>
+            {items.map(({ p, num, href }) => (
+              <li>
+                <a
+                  class:list={["sc__chip", { "is-active": p.slug === current.slug }]}
+                  href={href}
+                  data-sc-link={p.slug}
+                  aria-current={p.slug === current.slug ? "page" : undefined}
+                >
+                  <span class="sc__chip-num">{num}</span>
+                  <span class="sc__chip-name">{p.nav?.name ?? p.name}</span>
+                  {p.nav?.tag && <span class="sc__tag sc__tag--chip">{p.nav.tag}</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      {/* --- the stories ------------------------------------------------- */}
+      <div class="sc__content" data-sc-content>
+        {items.map(({ p, i }) => (
+          <ProductPanel
+            product={p}
+            index={i}
+            active={p.slug === current.slug}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaFooter cta={false} />
+</BaseLayout>
+
+<script>
+  import "../../scripts/reveal.ts";
+  import "../../scripts/anchors.ts";
+  import "../../scripts/showcase.ts";
+</script>
+
+<style>
+  .sc {
+    position: relative;
+    padding: calc(var(--nav-top) + var(--nav-card-h) + 56px) 0 var(--section-y);
+    background: var(--c-bg-light);
+  }
+
+  /* The inner pages' clouds and light, behind the top of the page only; the
+     mask lets them fade into the plain ground the stories sit on. */
+  .sc__ground {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 720px;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 55%, transparent);
+  }
+
+  .sc__inner {
+    position: relative;
+    z-index: var(--z-content);
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 64px;
+  }
+
+  /* --- desktop rail -------------------------------------------------------- */
+
+  .sc__aside {
+    align-self: stretch;
+  }
+
+  /* The pin replaces this; with no smoother (reduced motion) sticky works. */
+  .sc__rail {
+    position: sticky;
+    top: 144px;
+  }
+
+  :global(html.gsap-ready) .sc__rail {
+    position: relative;
+    top: auto;
+  }
+
+  .sc__rail-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-lg);
+    line-height: 32px;
+    letter-spacing: -0.6px;
+    color: var(--c-heading);
+  }
+
+  .sc__rail-body {
+    margin-top: 6px;
+    font-size: var(--fs-sm);
+    line-height: 22px;
+    color: var(--c-muted);
+  }
+
+  .sc__nav {
+    margin-top: 28px;
+  }
+
+  .sc__nav ol {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sc__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 16px 16px 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .sc__item-num {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-muted);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .sc__item-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .sc__item-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.2px;
+    color: var(--c-heading);
+  }
+
+  .sc__item-cat {
+    font-size: var(--fs-xs);
+    line-height: 18px;
+    color: var(--c-muted);
+  }
+
+  /* A status beside a product's name in the selector ("Coming soon"). */
+  .sc__tag {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: 0.2px;
+    color: var(--c-accent);
+    background: var(--c-eyebrow-bg);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .sc__item-arrow {
+    font-weight: 600;
+    color: var(--c-accent);
+    opacity: 0;
+    translate: -4px 0;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      translate var(--dur-fast) var(--ease-out);
+  }
+
+  .sc__item.is-active {
+    background: var(--c-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--c-eyebrow-border),
+      0 12px 28px -18px rgba(131, 77, 251, 0.45);
+  }
+
+  .sc__item.is-active .sc__item-num {
+    color: var(--c-accent);
+  }
+
+  .sc__item.is-active .sc__item-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sc__item:not(.is-active):hover {
+      background: var(--c-surface);
+    }
+
+    .sc__item:not(.is-active):hover .sc__item-arrow {
+      opacity: 0.6;
+      translate: 0 0;
+    }
+  }
+
+  .sc__rail-note {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--c-eyebrow-border);
+    font-size: var(--fs-xs);
+    line-height: 20px;
+    color: var(--c-muted);
+  }
+
+  /* --- tablet and phone selector ------------------------------------------- */
+
+  .sc__top {
+    display: none;
+  }
+
+  @media (max-width: 1080px) {
+    .sc__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .sc__aside {
+      display: none;
+    }
+
+    .sc__top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sc__top-head {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sc__top-note {
+      font-size: var(--fs-sm);
+      line-height: 22px;
+      color: var(--c-muted);
+    }
+
+    .sc__top-head .sc__rail-title {
+      margin-top: 0;
+      font-size: 20px;
+      line-height: 28px;
+    }
+
+    .sc__switch ol {
+      display: grid;
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--c-surface);
+      box-shadow:
+        inset 0 0 0 1px var(--c-perk-border),
+        var(--sh-card);
+    }
+
+    .sc__chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 100%;
+      min-height: 56px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      text-align: center;
+      transition:
+        background-color var(--dur-fast) var(--ease-out),
+        color var(--dur-fast) var(--ease-out);
+    }
+
+    .sc__chip-num {
+      font-size: var(--fs-xxs);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--c-muted);
+    }
+
+    .sc__chip-name {
+      font-weight: 600;
+      font-size: var(--fs-sm);
+      line-height: 18px;
+      color: var(--c-heading);
+    }
+
+    .sc__chip.is-active {
+      background: var(--c-accent);
+    }
+
+    .sc__chip.is-active .sc__chip-num,
+    .sc__chip.is-active .sc__chip-name {
+      color: var(--c-surface);
+    }
+
+    .sc__tag--chip {
+      align-self: center;
+      margin-top: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      line-height: 12px;
+    }
+
+    .sc__chip.is-active .sc__tag--chip {
+      color: var(--c-surface);
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .sc {
+      padding-top: calc(var(--nav-top) + var(--nav-card-h) + 32px);
+    }
+
+    .sc__inner {
+      gap: 24px;
+    }
+
+    .sc__chip-name {
+      font-size: var(--fs-xs);
+      line-height: 16px;
+    }
+
+    /* Four names across a phone are ~60px each; two rows of two read. */
+    .sc__switch ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

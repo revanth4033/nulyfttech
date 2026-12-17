@@ -167,7 +167,7 @@ export const proof = {
     },
     {
       name: "NxtDealer",
-      href: "/work/nxtdealer",
+      href: "/studio/nxtdealer",
       items: [
         { label: "Structured vehicle listings", text: "Organizes vehicle details, specifications, images, and listing information." },
         { label: "AI-powered reel creation", text: "Uses vehicle images and details to generate promotional reels." },

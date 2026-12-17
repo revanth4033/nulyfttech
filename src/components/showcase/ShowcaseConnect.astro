@@ -1,0 +1,213 @@
+---
+import Icon from "../ui/Icon.astro";
+
+/**
+ * The coming-soon picture: an AI hub joined to the three things it works
+ * with — your applications and AI agents feeding in, automated workflows
+ * coming out. A short pulse runs each connector in that direction and the
+ * hub's halo breathes; both are CSS, paused while the picture is off screen
+ * (the script below) and stopped under reduced motion.
+ *
+ * Drawn on a 320 x 280 grid: the connectors are an SVG in the same box, and
+ * the nodes are placed by percentage of it, so the two scale together.
+ * Icons come from the shared library and recolour through `currentColor`.
+ */
+interface Props {
+  hub: string;
+  nodes: [string, string, string];
+}
+
+const { hub, nodes } = Astro.props;
+
+const W = 320;
+const H = 280;
+const HUB = { x: 160, y: 140 };
+const places = [
+  { x: 62, y: 74, icon: "icons/cap/feat-dashboard", label: "above", into: true },
+  { x: 258, y: 74, icon: "icons/ai/wf-agent", label: "above", into: true },
+  { x: 160, y: 226, icon: "icons/home/workflow", label: "below", into: false },
+] as const;
+const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+---
+
+<div class="cx" data-sc-connect role="img" aria-label={`${hub} connecting ${nodes.join(", ")}`}>
+  <svg class="cx__lines" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    {places.map((n, i) => {
+      // Applications and agents feed into the hub; workflows come out of it.
+      const [a, b] = n.into ? [n, HUB] : [HUB, n];
+      return (
+        <g style={`--d:${i * 0.9}s`}>
+          <line class="cx__track" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+          <line class="cx__pulse" x1={a.x} y1={a.y} x2={b.x} y2={b.y} pathLength="100" />
+        </g>
+      );
+    })}
+  </svg>
+
+  <div class="cx__hub" style={`left:${pct(HUB.x, W)};top:${pct(HUB.y, H)}`} aria-hidden="true">
+    <span class="cx__halo"></span>
+    <span class="cx__core">
+      <svg viewBox="0 0 10 10" width="14" height="14"><path d="M6.25 3.75 4.58 3.13 6.25 2.5 6.87.83 7.5 2.5l1.67.63-1.67.62-.63 1.67-.62-1.67ZM2.92 7.08.83 6.25l2.09-.83.83-2.09.83 2.09 2.09.83-2.09.83-.83 2.09-.83-2.09Z" fill="currentColor" /></svg>
+      {hub}
+    </span>
+  </div>
+
+  {places.map((n, i) => (
+    <div class:list={["cx__node", `cx__node--${n.label}`]} style={`left:${pct(n.x, W)};top:${pct(n.y, H)}`} aria-hidden="true">
+      <span class="cx__chip"><Icon name={n.icon} size={22} /></span>
+      <span class="cx__label">{nodes[i]}</span>
+    </div>
+  ))}
+</div>
+
+<script>
+  /* Run the CSS loops only while the picture is on screen. */
+  document.querySelectorAll<HTMLElement>("[data-sc-connect]").forEach((el) => {
+    el.classList.add("is-idle");
+    new IntersectionObserver(([entry]) => el.classList.toggle("is-idle", !entry.isIntersecting)).observe(el);
+  });
+</script>
+
+<style>
+  .cx {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 320 / 280;
+    margin-inline: auto;
+  }
+
+  .cx__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .cx__track {
+    stroke: var(--c-eyebrow-border);
+    stroke-width: 2;
+    stroke-dasharray: 4 6;
+    stroke-linecap: round;
+  }
+
+  /* A 14-unit dash on a 100-unit line; travelling from offset 14 (just
+     before the start) to -100 (just past the end) runs it along once. */
+  .cx__pulse {
+    stroke: var(--c-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 14 200;
+    stroke-dashoffset: 14;
+    animation: cx-run 2.7s ease-in-out var(--d) infinite;
+  }
+
+  @keyframes cx-run {
+    0% { stroke-dashoffset: 14; opacity: 0; }
+    10% { opacity: 1; }
+    55% { stroke-dashoffset: -100; opacity: 1; }
+    60%, 100% { stroke-dashoffset: -100; opacity: 0; }
+  }
+
+  /* --- the hub ------------------------------------------------------------- */
+
+  .cx__hub {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    translate: -50% -50%;
+  }
+
+  .cx__halo {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(131, 77, 251, 0.28), rgba(131, 77, 251, 0) 70%);
+    animation: cx-breathe 3.6s ease-in-out infinite;
+  }
+
+  @keyframes cx-breathe {
+    0%, 100% { scale: 0.9; opacity: 0.7; }
+    50% { scale: 1.1; opacity: 1; }
+  }
+
+  .cx__core {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--grad-orb);
+    box-shadow:
+      inset 0 0 0 4px rgba(255, 255, 255, 0.18),
+      0 16px 32px -14px rgba(102, 36, 250, 0.7);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.2px;
+    color: var(--c-surface);
+  }
+
+  /* --- the nodes ----------------------------------------------------------- */
+
+  .cx__node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 120px;
+    translate: -50% -24px;
+  }
+
+  /* Labels above the two top nodes keep them clear of the connectors. */
+  .cx__node--above {
+    flex-direction: column-reverse;
+    translate: -50% calc(-100% + 24px);
+  }
+
+  .cx__chip {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--c-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--c-eyebrow-border),
+      0 10px 24px -14px rgba(131, 77, 251, 0.55);
+    color: var(--c-accent);
+  }
+
+  .cx__label {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    color: var(--c-ink);
+  }
+
+  /* --- pauses -------------------------------------------------------------- */
+
+  .cx.is-idle .cx__pulse,
+  .cx.is-idle .cx__halo {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cx__pulse {
+      animation: none;
+      opacity: 0;
+    }
+
+    .cx__halo {
+      animation: none;
+    }
+  }
+</style>

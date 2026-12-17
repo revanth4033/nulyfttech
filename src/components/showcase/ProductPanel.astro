@@ -1,0 +1,984 @@
+---
+import EyebrowBadge from "../ui/EyebrowBadge.astro";
+import PillButton from "../ui/PillButton.astro";
+import Icon from "../ui/Icon.astro";
+import ShowcaseShot from "./ShowcaseShot.astro";
+import ShowcaseFlow from "./ShowcaseFlow.astro";
+import ShowcaseConnect from "./ShowcaseConnect.astro";
+import {
+  enquiryHref,
+  productCanonical,
+  productNumber,
+  type Product,
+} from "../../data/products";
+
+/**
+ * One product's whole story — `data/products.ts` lists it as blocks, and
+ * this renders them in order: intro, then each block, then the demo CTA.
+ *
+ * A `coming-soon` product makes no demo claims: no "Demo available", no
+ * demo CTA at the foot, and "Talk to our team" in place of "Request a demo"
+ * (its announcement block carries the same button).
+ *
+ * Every product's panel is in the page; the inactive ones carry `hidden`, so
+ * a switch needs no request and works the same on the subdomain. Each panel
+ * carries its own metadata for `scripts/showcase.ts` to put in the head.
+ */
+interface Props {
+  product: Product;
+  index: number;
+  active: boolean;
+}
+
+const { product: p, index, active } = Astro.props;
+const n = (i: number) => String(i + 1).padStart(2, "0");
+const comingSoon = p.availability === "coming-soon";
+const primary = comingSoon ? "Talk to our team" : "Request a demo";
+---
+
+<article
+  class="pp"
+  id={`product-${p.slug}`}
+  data-product-panel={p.slug}
+  data-title={p.seo.title}
+  data-description={p.seo.description}
+  data-canonical={productCanonical(p.slug)}
+  aria-labelledby={`${p.slug}-name`}
+  hidden={!active}
+>
+  {/* --- intro --------------------------------------------------------- */}
+  <header class="pp__intro" data-sc-block data-animate>
+    <div class="pp__tags">
+      <EyebrowBadge variant="section">{productNumber(index)} · {p.category}</EyebrowBadge>
+      {!comingSoon && <span class="pp__status pp__status--demo"><i aria-hidden="true"></i>Demo available</span>}
+      {p.status && (comingSoon
+        ? <span class="pp__status pp__status--soon"><i aria-hidden="true"></i>{p.status}</span>
+        : <span class="pp__status pp__status--testing"><i aria-hidden="true"></i>{p.status}</span>)}
+    </div>
+    <h1 class="pp__name" id={`${p.slug}-name`} tabindex="-1">{p.name}</h1>
+    <p class="pp__headline">{p.headline}</p>
+    <div class="pp__intro-body">
+      {p.intro.map((para) => <p>{para}</p>)}
+    </div>
+    <div class="pp__actions">
+      <PillButton href={enquiryHref(p)} arrow={20}>{primary}</PillButton>
+      {p.secondary && <PillButton href={`#${p.secondary.target}`} variant="outline">{p.secondary.label}</PillButton>}
+    </div>
+  </header>
+
+  {/* --- blocks -------------------------------------------------------- */}
+  {p.blocks.map((b) => {
+    if (b.kind === "challenge") {
+      return (
+        <section class="pp__block pp__card" id={b.id} data-sc-block data-animate>
+          <h2 class="pp__label"><EyebrowBadge variant="section">{b.label}</EyebrowBadge></h2>
+          <div class="pp__challenge">
+            {b.body.map((para, i) => <p class:list={i === 0 ? "pp__lead" : "pp__p"}>{para}</p>)}
+          </div>
+        </section>
+      );
+    }
+
+    if (b.kind === "gallery") {
+      const [lead, ...rest] = b.shots;
+      return (
+        <section class:list={["pp__block", "pp__gallery", `pp__gallery--${b.frame}`]} id={b.id} data-sc-block data-animate>
+          <h2 class="pp__label"><EyebrowBadge variant="section">{b.label}</EyebrowBadge></h2>
+          {b.frame === "browser" ? (
+            <div class="pp__shots">
+              <ShowcaseShot shot={lead} frame="browser" size="lead" />
+              <div class="pp__shots-row">
+                {rest.map((s) => <ShowcaseShot shot={s} frame="browser" />)}
+              </div>
+            </div>
+          ) : (
+            <div class="pp__phones">
+              {b.shots.map((s) => <ShowcaseShot shot={s} frame="phone" />)}
+            </div>
+          )}
+          <p class="pp__note">{b.note}</p>
+        </section>
+      );
+    }
+
+    if (b.kind === "capabilities") {
+      return (
+        <section class="pp__block pp__card" id={b.id} data-sc-block data-animate>
+          <h2 class="pp__label"><EyebrowBadge variant="section">{b.label}</EyebrowBadge></h2>
+          <ol class:list={["pp__caps", { "pp__caps--3": b.columns === 3 }]}>
+            {b.items.map((c, i) => (
+              <li class="pp__cap">
+                <div class="pp__cap-head">
+                  <span class="pp__cap-num">{n(i)}</span>
+                  {c.ai && <span class="pp__ai">AI feature</span>}
+                </div>
+                <h3 class="pp__cap-title">{c.title}</h3>
+                <p class="pp__cap-body">{c.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    }
+
+    if (b.kind === "spotlight") {
+      return (
+        <section class="pp__block pp__spot" id={b.id} data-sc-block data-animate>
+          <EyebrowBadge variant="section">{b.label}</EyebrowBadge>
+          <h2 class="pp__title">{b.title}</h2>
+          <div class="pp__spot-body">
+            {b.body.map((para) => <p class="pp__p">{para}</p>)}
+          </div>
+
+          {b.example && (
+            <div class="pp__example">
+              <p class="pp__mini">{b.example.label}</p>
+              <div class="pp__pair">
+                <div class="pp__party">
+                  <span class="pp__party-place">{b.example.parties[0].place}</span>
+                  <p>{b.example.parties[0].text}</p>
+                </div>
+                <div class="pp__link" aria-hidden="true">
+                  <span class="pp__link-line"></span>
+                  <span class="pp__link-chip">
+                    <svg viewBox="0 0 10 10" width="10" height="10"><path d="M6.25 3.75 4.58 3.13 6.25 2.5 6.87.83 7.5 2.5l1.67.63-1.67.62-.63 1.67-.62-1.67ZM2.92 7.08.83 6.25l2.09-.83.83-2.09.83 2.09 2.09.83-2.09.83-.83 2.09-.83-2.09Z" fill="currentColor" /></svg>
+                    AI recommendation
+                  </span>
+                </div>
+                <div class="pp__party">
+                  <span class="pp__party-place">{b.example.parties[1].place}</span>
+                  <p>{b.example.parties[1].text}</p>
+                </div>
+              </div>
+              <p class="pp__outcome">{b.example.outcome}</p>
+            </div>
+          )}
+
+          {b.flow && (
+            <div class="pp__flow">
+              <ShowcaseFlow label={b.flow.label} steps={b.flow.steps} icons={b.flow.icons} />
+            </div>
+          )}
+
+          {b.steps && (
+            <div class="pp__steps">
+              <p class="pp__mini">{b.steps.label}</p>
+              <ol>
+                {b.steps.items.map((s, i) => (
+                  <li><span class="pp__step-num">{i + 1}</span><span>{s}</span></li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {b.list && (
+            <div class="pp__facts">
+              <p class="pp__mini">{b.list.label}</p>
+              <ul>
+                {b.list.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {b.after?.map((para) => <p class="pp__p pp__after">{para}</p>)}
+          {b.note && <p class="pp__caveat">{b.note}</p>}
+        </section>
+      );
+    }
+
+    if (b.kind === "status") {
+      return (
+        <section class="pp__block pp__card pp__statusblock" id={b.id} data-sc-block data-animate>
+          <div class="pp__status-head">
+            <h2 class="pp__label"><EyebrowBadge variant="section">{b.label}</EyebrowBadge></h2>
+            <span class="pp__status pp__status--testing"><i aria-hidden="true"></i>{b.status}</span>
+          </div>
+          {b.body.map((para, i) => <p class:list={i === 0 ? "pp__p" : "pp__p pp__p--strong"}>{para}</p>)}
+        </section>
+      );
+    }
+
+    if (b.kind === "value") {
+      return (
+        <section class="pp__block pp__card" id={b.id} data-sc-block data-animate>
+          <h2 class="pp__label"><EyebrowBadge variant="section">{b.label}</EyebrowBadge></h2>
+          <ul class="pp__value">
+            {b.items.map((item) => (
+              <li><Icon name="icons/home/circle-check" size={20} class="pp__check" />{item}</li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+
+    if (b.kind === "announcement") {
+      return (
+        <section class="pp__block pp__soon" id={b.id} data-sc-block data-animate aria-labelledby={`${p.slug}-soon`}>
+          <div class="pp__soon-copy">
+            <span class="pp__status pp__status--soon"><i aria-hidden="true"></i>{b.status}</span>
+            <h2 class="pp__title" id={`${p.slug}-soon`}>{b.title}</h2>
+            <div class="pp__spot-body">
+              {b.body.map((para) => <p class="pp__p">{para}</p>)}
+            </div>
+            <div class="pp__soon-action">
+              <PillButton href={enquiryHref(p)} arrow={20}>{primary}</PillButton>
+            </div>
+          </div>
+          <ShowcaseConnect hub={b.visual.hub} nodes={b.visual.nodes} />
+        </section>
+      );
+    }
+
+    return null;
+  })}
+
+  {/* --- demo CTA ------------------------------------------------------ */}
+  {!comingSoon && (
+    <section class="pp__block pp__cta" data-sc-block data-animate aria-labelledby={`${p.slug}-cta`}>
+      <div class="pp__cta-copy">
+        <h2 class="pp__cta-title" id={`${p.slug}-cta`}>See {p.name} in a live demo</h2>
+        <p class="pp__p">Tell us a little about your business and we'll walk you through the product.</p>
+      </div>
+      <div class="pp__cta-actions">
+        <PillButton href={enquiryHref(p)} arrow={20}>Request a demo</PillButton>
+      </div>
+    </section>
+  )}
+</article>
+
+<style>
+  .pp {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .pp[hidden] {
+    display: none;
+  }
+
+  /* --- intro --------------------------------------------------------------- */
+
+  .pp__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 16px;
+  }
+
+  .pp__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 20px;
+  }
+
+  .pp__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: var(--r-eyebrow-sm);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--c-ink);
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  .pp__status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-accent);
+  }
+
+  .pp__status--testing i {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--c-accent);
+  }
+
+  /* Coming soon: the accent label and a dot that breathes. */
+  .pp__status--soon {
+    color: var(--c-accent);
+    font-weight: 600;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .pp__status--soon i {
+    animation: pp-soon 2.4s var(--ease-out) infinite;
+  }
+
+  @keyframes pp-soon {
+    0% { box-shadow: 0 0 0 0 rgba(131, 77, 251, 0.45); }
+    70%, 100% { box-shadow: 0 0 0 7px rgba(131, 77, 251, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp__status--soon i {
+      animation: none;
+    }
+  }
+
+  .pp__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 56px;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    color: var(--c-heading);
+  }
+
+  .pp__name:focus {
+    outline: none;
+  }
+
+  .pp__headline {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--fs-lg);
+    line-height: 32px;
+    letter-spacing: -0.4px;
+    color: var(--c-accent);
+  }
+
+  .pp__intro-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 720px;
+    margin-top: 20px;
+  }
+
+  .pp__intro-body p,
+  .pp__p {
+    font-size: var(--fs-body);
+    line-height: 26px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  .pp__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  /* --- blocks -------------------------------------------------------------- */
+
+  .pp__block {
+    scroll-margin-top: 140px;
+  }
+
+  .pp__card {
+    padding: 40px 48px;
+    border-radius: 16px;
+    background: var(--c-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--c-perk-border),
+      var(--sh-card);
+  }
+
+  .pp__label {
+    display: flex;
+    margin-bottom: 20px;
+    line-height: 0;
+  }
+
+  .pp__lead {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 32px;
+    letter-spacing: -0.3px;
+    color: var(--c-heading);
+  }
+
+  .pp__challenge {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pp__p--strong {
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  .pp__note,
+  .pp__caveat {
+    font-size: var(--fs-xs);
+    line-height: 20px;
+    color: var(--c-muted);
+  }
+
+  /* --- gallery ------------------------------------------------------------- */
+
+  .pp__gallery {
+    padding-block: 16px;
+  }
+
+  .pp__shots {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .pp__shots-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .pp__phones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding-inline: 16px;
+  }
+
+  .pp__gallery .pp__note {
+    margin-top: 16px;
+  }
+
+  /* --- capabilities -------------------------------------------------------- */
+
+  .pp__caps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .pp__cap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    border-radius: 12px;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+    transition:
+      box-shadow var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  /* An odd one out takes the full row rather than leaving a hole. */
+  .pp__cap:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Three across — three equal cards leave no odd one out. */
+  .pp__caps--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pp__caps--3 .pp__cap:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  /* White at rest; the light purple arrives on hover. */
+  @media (hover: hover) and (pointer: fine) {
+    .pp__cap:hover {
+      background: var(--c-eyebrow-bg);
+      box-shadow:
+        inset 0 0 0 1px var(--c-eyebrow-border),
+        0 12px 28px -18px rgba(131, 77, 251, 0.45);
+    }
+  }
+
+  .pp__cap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 24px;
+  }
+
+  .pp__cap-num {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-accent);
+  }
+
+  .pp__ai,
+  .pp__link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    letter-spacing: var(--tr-eyebrow-sm);
+    color: var(--c-accent);
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .pp__cap-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.2px;
+    color: var(--c-heading);
+  }
+
+  .pp__cap-body {
+    font-size: var(--fs-sm);
+    line-height: 22px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  /* --- spotlight ----------------------------------------------------------- */
+
+  .pp__spot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 48px;
+    border-radius: 16px;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(131, 77, 251, 0.1), transparent 60%),
+      var(--c-eyebrow-bg);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .pp__title {
+    max-width: 640px;
+    margin-top: 16px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h3);
+    line-height: 1.25;
+    letter-spacing: -1px;
+    color: var(--c-heading);
+  }
+
+  .pp__spot-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 680px;
+    margin-top: 16px;
+  }
+
+  .pp__flow,
+  .pp__example,
+  .pp__steps,
+  .pp__facts {
+    align-self: stretch;
+    margin-top: 32px;
+    padding: 28px;
+    border-radius: 12px;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  .pp__example + .pp__flow {
+    margin-top: 16px;
+  }
+
+  .pp__flow + .pp__facts {
+    margin-top: 16px;
+  }
+
+  .pp__mini {
+    margin-bottom: 16px;
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: var(--tr-eyebrow-md);
+    text-transform: uppercase;
+    color: var(--c-accent);
+  }
+
+  .pp__after {
+    margin-top: 20px;
+  }
+
+  .pp__caveat {
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 2px solid var(--c-eyebrow-border);
+  }
+
+  /* The two dealers, joined by the recommendation. */
+  .pp__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .pp__party {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--c-bg-light);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  .pp__party-place {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-body);
+    color: var(--c-heading);
+  }
+
+  .pp__party p {
+    font-size: var(--fs-sm);
+    line-height: 22px;
+    color: var(--c-muted);
+  }
+
+  .pp__link {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .pp__link-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 2px dashed var(--c-eyebrow-border);
+  }
+
+  .pp__link-chip {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .pp__outcome {
+    margin-top: 16px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 26px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-ink);
+  }
+
+  .pp__steps ol {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pp__steps li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: var(--fs-body);
+    line-height: 24px;
+    color: var(--c-ink);
+  }
+
+  .pp__step-num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--c-accent);
+    background: var(--c-eyebrow-bg);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .pp__facts ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pp__facts li {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--c-ink);
+    background: var(--c-bg-light);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  /* --- coming soon announcement -------------------------------------------- */
+
+  .pp__soon {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: center;
+    gap: 40px;
+    overflow: hidden;
+    padding: 48px;
+    border-radius: 16px;
+    background:
+      radial-gradient(70% 90% at 100% 50%, rgba(131, 77, 251, 0.16), transparent 70%),
+      radial-gradient(60% 80% at 0% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+      var(--c-eyebrow-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--c-eyebrow-border),
+      var(--sh-card);
+  }
+
+  .pp__soon-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .pp__soon .pp__title {
+    margin-top: 20px;
+  }
+
+  .pp__soon-action {
+    margin-top: 28px;
+  }
+
+  /* --- status -------------------------------------------------------------- */
+
+  .pp__status-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .pp__status-head .pp__label {
+    margin-bottom: 0;
+  }
+
+  .pp__statusblock .pp__p + .pp__p {
+    margin-top: 10px;
+  }
+
+  /* --- value --------------------------------------------------------------- */
+
+  .pp__value {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 32px;
+  }
+
+  .pp__value li {
+    display: flex;
+    gap: 12px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-ink);
+  }
+
+  .pp__value :global(.pp__check) {
+    margin-top: 2px;
+    color: var(--c-accent);
+  }
+
+  /* --- CTA ----------------------------------------------------------------- */
+
+  .pp__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 40px;
+    padding: 40px 48px;
+    border-radius: 16px;
+    background:
+      radial-gradient(90% 140% at 0% 100%, rgba(131, 77, 251, 0.14), transparent 60%),
+      var(--c-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--c-eyebrow-border),
+      var(--sh-card);
+  }
+
+  .pp__cta-copy {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .pp__cta-title {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+    color: var(--c-heading);
+  }
+
+  .pp__cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+  }
+
+  /* --- tablet -------------------------------------------------------------- */
+
+  @media (max-width: 900px) {
+    .pp__name {
+      font-size: 44px;
+      letter-spacing: -1.4px;
+    }
+
+    .pp__headline {
+      font-size: 20px;
+      line-height: 28px;
+    }
+
+    .pp__card,
+    .pp__spot,
+    .pp__cta,
+    .pp__soon {
+      padding: 32px;
+    }
+
+    /* The picture goes under the copy. */
+    .pp__soon {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .pp__title {
+      font-size: 26px;
+      letter-spacing: -0.6px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .pp__shots-row,
+    .pp__caps,
+    .pp__value {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pp__cap:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+
+    .pp__phones {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding-inline: 0;
+    }
+
+    /* The two dealers stack, the recommendation between them. */
+    .pp__pair {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 56px auto;
+    }
+
+    .pp__link-line {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      right: auto;
+      width: 0;
+      height: auto;
+      border-top: 0;
+      border-left: 2px dashed var(--c-eyebrow-border);
+    }
+  }
+
+  /* --- phone --------------------------------------------------------------- */
+
+  @media (max-width: 560px) {
+    .pp {
+      gap: 16px;
+    }
+
+    .pp__name {
+      font-size: 36px;
+      letter-spacing: -1px;
+    }
+
+    .pp__headline {
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: -0.2px;
+    }
+
+    .pp__intro-body p,
+    .pp__p {
+      font-size: 15px;
+      line-height: 24px;
+    }
+
+    .pp__actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .pp__card,
+    .pp__spot,
+    .pp__cta,
+    .pp__soon {
+      padding: 24px 20px;
+      border-radius: 14px;
+    }
+
+    .pp__lead {
+      font-size: 18px;
+      line-height: 27px;
+    }
+
+    .pp__title {
+      font-size: 22px;
+      letter-spacing: -0.4px;
+    }
+
+    .pp__flow,
+    .pp__example,
+    .pp__steps,
+    .pp__facts {
+      padding: 20px;
+    }
+
+    .pp__cap {
+      padding: 20px;
+    }
+
+    .pp__cta-title {
+      font-size: 22px;
+      letter-spacing: -0.4px;
+    }
+
+    .pp__cta-actions {
+      width: 100%;
+    }
+
+    .pp__cta-actions :global(.pill),
+    .pp__soon-action :global(.pill) {
+      width: 100%;
+    }
+
+    .pp__soon-action {
+      width: 100%;
+    }
+  }
+</style>

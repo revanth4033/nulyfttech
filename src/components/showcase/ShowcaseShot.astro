@@ -1,0 +1,171 @@
+---
+import { Image } from "astro:assets";
+import type { Shot } from "../../data/products";
+
+/**
+ * One product screen in a plain device frame — a browser window (three
+ * dots, no URL: these are design screens, not a live address) or a phone.
+ *
+ * The exports are full-length screen captures, far taller than the frame,
+ * so they are cropped from the top, where every screen keeps its header.
+ */
+interface Props {
+  shot: Shot;
+  frame: "browser" | "phone";
+  /** `lead` is the gallery's large browser shot. */
+  size?: "lead" | "small";
+}
+
+const { shot, frame, size = "small" } = Astro.props;
+
+const img =
+  frame === "phone"
+    ? { width: 240, widths: [240, 480], sizes: "240px" }
+    : size === "lead"
+      ? { width: 880, widths: [880, 1760], sizes: "(max-width: 1080px) 92vw, 876px" }
+      : { width: 440, widths: [440, 880], sizes: "(max-width: 700px) 92vw, (max-width: 1080px) 46vw, 426px" };
+---
+
+<figure class:list={["shot", `shot--${frame}`, `shot--${size}`]}>
+  <div class="shot__frame">
+    {frame === "browser" && (
+      <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    )}
+    {frame === "phone" && <span class="shot__island" aria-hidden="true"></span>}
+    <div class="shot__screen">
+      <Image src={shot.src} alt={shot.alt} {...img} loading="lazy" decoding="async" />
+    </div>
+  </div>
+  <figcaption class="shot__caption">{shot.caption}</figcaption>
+</figure>
+
+<style>
+  .shot {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .shot__frame {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-surface);
+  }
+
+  .shot__screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .shot__caption {
+    font-size: var(--fs-sm);
+    line-height: 20px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  /* --- browser ------------------------------------------------------------- */
+
+  .shot--browser .shot__frame {
+    border-radius: 12px;
+    box-shadow:
+      inset 0 0 0 1px var(--c-perk-border),
+      0 24px 48px -28px rgba(131, 77, 251, 0.28);
+  }
+
+  .shot__bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 28px;
+    padding-inline: 14px;
+    border-bottom: 1px solid var(--c-perk-border);
+    background: var(--c-surface);
+  }
+
+  .shot__bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-eyebrow-border);
+  }
+
+  .shot--browser .shot__screen {
+    aspect-ratio: 16 / 10;
+  }
+
+  .shot--browser.shot--small .shot__screen {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* --- phone --------------------------------------------------------------- */
+
+  .shot--phone {
+    align-items: center;
+    text-align: center;
+  }
+
+  .shot--phone .shot__frame {
+    width: 100%;
+    max-width: 232px;
+    padding: 6px;
+    border-radius: 32px;
+    background: #111017;
+    box-shadow: 0 24px 48px -24px rgba(131, 77, 251, 0.35);
+  }
+
+  .shot--phone .shot__screen {
+    overflow: hidden;
+    aspect-ratio: 9 / 19.5;
+    border-radius: 26px;
+    background: var(--c-surface);
+  }
+
+  .shot__island {
+    position: absolute;
+    z-index: 1;
+    top: 13px;
+    left: 50%;
+    width: 30%;
+    height: 14px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #111017;
+  }
+
+  /* On a phone the three phones would be 100px thumbnails; each sits beside
+     its caption instead. */
+  @media (max-width: 700px) {
+    .shot--phone {
+      flex-direction: row;
+      align-items: center;
+      gap: 20px;
+      text-align: left;
+    }
+
+    .shot--phone .shot__frame {
+      flex: none;
+      width: 132px;
+      padding: 4px;
+      border-radius: 22px;
+    }
+
+    .shot--phone .shot__screen {
+      border-radius: 18px;
+    }
+
+    .shot__island {
+      top: 9px;
+      height: 9px;
+    }
+
+    .shot--phone .shot__caption {
+      font-size: var(--fs-body);
+      line-height: var(--lh-body);
+      color: var(--c-ink);
+    }
+  }
+</style>

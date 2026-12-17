@@ -83,7 +83,7 @@ export const projects: Project[] = [
     id: "nxtdealer",
     title: "NxtDealer",
     meta: "Product Design & Engineering · E-Commerce · 2026",
-    href: "/work/nxtdealer",
+    href: "/studio/nxtdealer",
     span: "full",
     media: {
       kind: "phones",

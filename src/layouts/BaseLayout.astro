@@ -6,15 +6,24 @@ interface Props {
   description?: string;
   /** Absolute or root-relative path to the OG image in /public. */
   ogImage?: string;
+  /**
+   * Absolute canonical URL, for a page whose public address differs from its
+   * route — the product showcase lives at /work/* here but is published on
+   * work.nulyfttech.com. Omit it and the canonical is this page's own URL.
+   */
+  canonical?: string;
 }
 
 const {
   title,
   description = "Nulyft",
   ogImage = "/images/og.jpg",
+  canonical: canonicalOverride,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+const canonical = canonicalOverride
+  ? new URL(canonicalOverride)
+  : new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 ---
 
 <!doctype html>

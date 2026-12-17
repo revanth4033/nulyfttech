@@ -9,6 +9,6 @@ export default defineConfig({
   // The Automotive case study is NxtDealer now; the old address was live, so
   // it keeps working and forwards to the new one.
   redirects: {
-    "/work/automotive-marketplace": "/work/nxtdealer",
+    "/work/automotive-marketplace": "/studio/nxtdealer",
   },
 });
