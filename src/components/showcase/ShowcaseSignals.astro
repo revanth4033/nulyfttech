@@ -1,12 +1,15 @@
 ---
 import type { Block } from "../../data/products";
 import { glyphs } from "./glyphs";
+import ShowcaseShot from "./ShowcaseShot.astro";
 
 /**
  * Fleet Management: the information the connected devices report, set as a
  * readout — one row per signal, glyph, name and what the operator does with
  * it — and the note that what is available depends on each device. Names and
- * descriptions only: no sample readings, since none come from the project.
+ * descriptions only. Then, full width, the prototype screens where those
+ * signals arrive (the packet log) and are reviewed (the alerts) — real
+ * captures with sample data, never readings typed in here.
  */
 type Signals = Extract<Block, { kind: "signals" }>;
 interface Props {
@@ -16,7 +19,7 @@ interface Props {
 const { block: b } = Astro.props;
 ---
 
-<section class="pp__block pp__card sig" id={b.id} data-sc-block data-animate>
+<section class="pp__block sig" id={b.id} data-sc-block data-animate>
   <div class="sig__head">
     <h2 class="pp__title">{b.title}</h2>
     {b.lead && <p class="pp__subtitle">{b.lead}</p>}
@@ -38,6 +41,12 @@ const { block: b } = Astro.props;
   </ul>
 
   <p class="pp__note sig__note">{b.note}</p>
+
+  {b.shots && (
+    <div class="sig__shots">
+      {b.shots.map((shot) => <ShowcaseShot shot={shot} frame="browser" size="lead" />)}
+    </div>
+  )}
 </section>
 
 <style>
@@ -47,7 +56,7 @@ const { block: b } = Astro.props;
 
   .sig__list {
     margin-top: 28px;
-    border-top: 1px solid var(--c-perk-border);
+    border-top: 1px solid var(--c-eyebrow-border);
   }
 
   .sig__row {
@@ -56,7 +65,7 @@ const { block: b } = Astro.props;
     align-items: center;
     gap: 20px;
     padding: 16px 0;
-    border-bottom: 1px solid var(--c-perk-border);
+    border-bottom: 1px solid var(--c-eyebrow-border);
   }
 
   .sig__icon {
@@ -66,7 +75,7 @@ const { block: b } = Astro.props;
     height: 44px;
     border-radius: 12px;
     color: var(--c-accent);
-    background: var(--c-eyebrow-bg);
+    background: var(--c-surface);
     box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
   }
 
@@ -89,6 +98,19 @@ const { block: b } = Astro.props;
     margin-top: 20px;
     padding-left: 12px;
     border-left: 2px solid var(--c-eyebrow-border);
+  }
+
+  .sig__shots {
+    display: grid;
+    gap: 48px;
+    margin-top: 48px;
+  }
+
+  @media (max-width: 900px) {
+    .sig__shots {
+      gap: 36px;
+      margin-top: 36px;
+    }
   }
 
   /* Name over description beside the glyph once the three columns crowd. */

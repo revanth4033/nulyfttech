@@ -4,26 +4,32 @@ import type { Shot } from "../../data/products";
 
 /**
  * One product screen in a plain device frame — a browser window (three
- * dots, no URL: these are design screens, not a live address) or a phone.
+ * dots, no URL: these are interface screens, not a live address) or a phone.
  *
- * The exports are full-length screen captures, far taller than the frame,
- * so they are cropped from the top, where every screen keeps its header.
+ * The exports run past what matters, so each is cropped from the top, where
+ * every screen keeps its header. A browser screen takes its own `aspect`
+ * from the data — cropped to its content, not to one ratio for all.
+ *
+ * The frame is a hairline and a soft neutral shadow, enough to lift a white
+ * screen off the page ground; no coloured glow.
  */
 interface Props {
   shot: Shot;
   frame: "browser" | "phone";
-  /** `lead` is the gallery's large browser shot. */
-  size?: "lead" | "small";
+  /** `lead`: the full panel width. `side`: beside copy. */
+  size?: "lead" | "side";
 }
 
-const { shot, frame, size = "small" } = Astro.props;
+const { shot, frame, size = "side" } = Astro.props;
 
 const img =
   frame === "phone"
-    ? { width: 240, widths: [240, 480], sizes: "240px" }
+    ? { width: 260, widths: [260, 520], sizes: "(max-width: 700px) 132px, 260px" }
     : size === "lead"
       ? { width: 880, widths: [880, 1760], sizes: "(max-width: 1080px) 92vw, 876px" }
-      : { width: 440, widths: [440, 880], sizes: "(max-width: 700px) 92vw, (max-width: 1080px) 46vw, 426px" };
+      : { width: 520, widths: [520, 1040], sizes: "(max-width: 900px) 92vw, 520px" };
+
+const aspect = frame === "browser" ? shot.aspect ?? (size === "lead" ? "16 / 10" : "4 / 3") : undefined;
 ---
 
 <figure class:list={["shot", `shot--${frame}`, `shot--${size}`]}>
@@ -32,7 +38,7 @@ const img =
       <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
     )}
     {frame === "phone" && <span class="shot__island" aria-hidden="true"></span>}
-    <div class="shot__screen">
+    <div class="shot__screen" style={aspect ? `aspect-ratio:${aspect}` : undefined}>
       <Image src={shot.src} alt={shot.alt} {...img} loading="lazy" decoding="async" />
     </div>
   </div>
@@ -72,8 +78,8 @@ const img =
   .shot--browser .shot__frame {
     border-radius: 12px;
     box-shadow:
-      inset 0 0 0 1px var(--c-perk-border),
-      0 24px 48px -28px rgba(131, 77, 251, 0.28);
+      inset 0 0 0 1px var(--c-eyebrow-border),
+      0 12px 32px -20px rgba(24, 16, 43, 0.18);
   }
 
   .shot__bar {
@@ -82,7 +88,7 @@ const img =
     align-items: center;
     height: 28px;
     padding-inline: 14px;
-    border-bottom: 1px solid var(--c-perk-border);
+    border-bottom: 1px solid var(--c-eyebrow-border);
     background: var(--c-surface);
   }
 
@@ -91,14 +97,6 @@ const img =
     height: 8px;
     border-radius: 50%;
     background: var(--c-eyebrow-border);
-  }
-
-  .shot--browser .shot__screen {
-    aspect-ratio: 16 / 10;
-  }
-
-  .shot--browser.shot--small .shot__screen {
-    aspect-ratio: 4 / 3;
   }
 
   /* --- phone --------------------------------------------------------------- */
@@ -110,11 +108,11 @@ const img =
 
   .shot--phone .shot__frame {
     width: 100%;
-    max-width: 232px;
+    max-width: 240px;
     padding: 6px;
     border-radius: 32px;
     background: #111017;
-    box-shadow: 0 24px 48px -24px rgba(131, 77, 251, 0.35);
+    box-shadow: 0 12px 32px -20px rgba(24, 16, 43, 0.35);
   }
 
   .shot--phone .shot__screen {
@@ -136,8 +134,12 @@ const img =
     background: #111017;
   }
 
-  /* On a phone the three phones would be 100px thumbnails; each sits beside
-     its caption instead. */
+  .shot--phone .shot__caption {
+    max-width: 240px;
+  }
+
+  /* On a phone a pair of phones would be thumbnails; each sits beside its
+     caption instead. */
   @media (max-width: 700px) {
     .shot--phone {
       flex-direction: row;

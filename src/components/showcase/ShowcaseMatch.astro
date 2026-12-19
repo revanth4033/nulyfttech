@@ -9,7 +9,10 @@ import { sparkle } from "./glyphs";
  * mechanism, not a real pair, and no client or dealer is named.
  *
  * Across on desktop (dealer, link, dealer, then the outcome under the link);
- * stacked on a phone with the link running down between them.
+ * stacked on a phone with the link running down between them. The section is
+ * the white surface that marks an AI capability and the diagram sits on it
+ * directly — the dealers are the page ground with a hairline, the
+ * recommendation the solid accent, the outcome ringed in it. No glow.
  */
 type Match = Extract<Block, { kind: "match" }>;
 interface Props {
@@ -20,7 +23,7 @@ const { block: b } = Astro.props;
 const [a, z] = b.dealers;
 ---
 
-<section class="pp__block pp__card match" id={b.id} data-sc-block data-animate>
+<section class="pp__block pp__surface match" id={b.id} data-sc-block data-animate>
   <h2 class="pp__title">{b.title}</h2>
   {b.lead && <p class="pp__subtitle">{b.lead}</p>}
   <div class="pp__body match__body">
@@ -64,13 +67,7 @@ const [a, z] = b.dealers;
   }
 
   .match__fig {
-    margin-top: 32px;
-    padding: 28px;
-    border-radius: 12px;
-    background:
-      radial-gradient(70% 120% at 50% 100%, rgba(131, 77, 251, 0.08), transparent 70%),
-      var(--c-bg-light);
-    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+    margin-top: 36px;
   }
 
   .match__pair {
@@ -81,10 +78,10 @@ const [a, z] = b.dealers;
 
   .match__dealer {
     grid-row: 1;
-    padding: 20px;
-    border-radius: 10px;
-    background: var(--c-surface);
-    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: var(--c-bg-light);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
   }
 
   .match__dealer--a {
@@ -152,7 +149,6 @@ const [a, z] = b.dealers;
     white-space: nowrap;
     color: var(--c-surface);
     background: var(--c-accent);
-    box-shadow: 0 8px 20px -10px rgba(131, 77, 251, 0.8);
   }
 
   /* The result, hanging from the recommendation. */
@@ -161,16 +157,14 @@ const [a, z] = b.dealers;
     max-width: 440px;
     margin: 36px auto 0;
     padding: 14px 20px;
-    border-radius: 10px;
+    border-radius: 12px;
     text-align: center;
     font-size: var(--fs-body);
     font-weight: 500;
     line-height: 24px;
     color: var(--c-ink);
     background: var(--c-surface);
-    box-shadow:
-      inset 0 0 0 1.5px var(--c-accent),
-      0 12px 28px -18px rgba(131, 77, 251, 0.5);
+    box-shadow: inset 0 0 0 1.5px var(--c-accent);
   }
 
   .match__outcome::before {
@@ -184,13 +178,10 @@ const [a, z] = b.dealers;
   }
 
   .match__after {
-    margin-top: 28px;
+    margin-top: 36px;
   }
 
   @media (max-width: 700px) {
-    .match__fig {
-      padding: 20px;
-    }
 
     /* The two dealers stack, the recommendation between them. */
     .match__pair {

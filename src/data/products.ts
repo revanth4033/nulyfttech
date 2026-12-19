@@ -8,12 +8,12 @@
  * logos, testimonials or confidential details. The fourth is an upcoming
  * offering of nuLyft's own and carries `availability: "coming-soon"`.
  *
- * Copy comes from `docs/product_content.md` (Content Master v2.0); keep the
+ * Copy comes from `docs/product_content.md` (Content Master v2.1); keep the
  * two in step. Each project tells its story as an ordered list of blocks,
  * and the block kinds are deliberately project-shaped rather than one
  * case-study template: Cortex leads with its screens and the custom AI Skills
- * diagram, Fleet Management with the vehicle-to-platform system (it has no
- * interface assets), NxtDealer with its two AI stories. No block carries an
+ * diagram, Fleet Management with its monitoring screen and the
+ * vehicle-to-platform system, NxtDealer with its two AI stories. No block carries an
  * eyebrow label — headings say what the section is.
  *
  * To add an entry, append it to `products`; its route, selector item,
@@ -23,13 +23,18 @@
 import type { ImageMetadata } from "astro";
 
 import cortexRanked from "../assets/images/cap-design/aster-feature.jpg";
-import cortexCandidates from "../assets/images/cap-design/aster-feature-2.jpg";
 import cortexPipeline from "../assets/images/cap-design/aster-feature-3.jpg";
 import dealerStock from "../assets/images/cap-design/auto-feature-5.jpg";
 import dealerBrand from "../assets/images/cap-design/auto-phone-3.jpg";
 import dealerTemplates from "../assets/images/cap-design/auto-feature-4.jpg";
 import dealerReel from "../assets/images/cap-design/auto-phone-2.jpg";
 import dealerMarketplace from "../assets/images/cap-design/auto-feature.jpg";
+// Fleet Management: captured from the platform's own prototype (sample data),
+// 1600 x 1000 at 1.5x, application only. See docs/product_content.md.
+import fleetMonitoring from "../assets/images/fleet/fleet-monitoring.webp";
+import fleetDevices from "../assets/images/fleet/fleet-devices.webp";
+import fleetPackets from "../assets/images/fleet/fleet-packets.webp";
+import fleetAlerts from "../assets/images/fleet/fleet-alerts.webp";
 
 /** The public home of the showcase. Canonical URLs point here. */
 export const WORK_ORIGIN = "https://work.nulyfttech.com";
@@ -41,6 +46,12 @@ export interface Shot {
   src: ImageMetadata;
   alt: string;
   caption: string;
+  /**
+   * The frame's width / height, for a browser screen. The exports run past
+   * what matters, so each is cropped from the top to its own content rather
+   * than to one ratio for every screen.
+   */
+  aspect?: string;
 }
 
 export interface Capability {
@@ -122,11 +133,13 @@ export type Block =
       };
       after: string[];
     })
-  /** Fleet Management: vehicle, device and platform as one connected system. */
+  /** Fleet Management: vehicle, device and platform as one connected system,
+      with the screen that lists each vehicle beside its device. */
   | (Heading & {
       kind: "system";
       body: string[];
       parts: { icon: Glyph; title: string; body: string; tag?: string }[];
+      shot?: Shot;
     })
   /** Fleet Management: what the connected devices report. */
   | (Heading & {
@@ -134,6 +147,8 @@ export type Block =
       body: string[];
       items: { icon: Glyph; title: string; body: string }[];
       note: string;
+      /** The screens where those signals arrive and are reviewed, full width. */
+      shots?: Shot[];
     })
   /** NxtDealer: from vehicle photos to a promotional post or reel. */
   | (Heading & {
@@ -229,6 +244,7 @@ export const products: Product[] = [
           src: cortexRanked,
           alt: "Ranked candidates for a Senior Backend Engineer requirement: the skills drawn from the job description, a count of strong, moderate and weak fits, and each candidate's vector, AI and final scores with matched and missed skills",
           caption: "A job requirement's skills, matched against candidate profiles and ranked with AI-assisted scores.",
+          aspect: "1904 / 1790",
         },
         note: "Platform screens, shown with sample data.",
       },
@@ -262,11 +278,7 @@ export const products: Product[] = [
             src: cortexPipeline,
             alt: "A UI-UX Designer requirement with its hiring pipeline by stage, requirement details, and a candidate list with a role-fit check for each candidate",
             caption: "A requirement's hiring pipeline, with a role-fit check for every candidate.",
-          },
-          {
-            src: cortexCandidates,
-            alt: "The candidates list with totals for candidates in the pipeline, yet to join and joined, filterable by recruitment stage",
-            caption: "Candidate profiles and their recruitment stages, in one place.",
+            aspect: "2100 / 1510",
           },
         ],
       },
@@ -354,6 +366,16 @@ export const products: Product[] = [
     secondary: { label: "See how it connects", target: "fleet-system" },
     blocks: [
       {
+        kind: "screen",
+        shot: {
+          src: fleetMonitoring,
+          alt: "Fleet console: connected vehicles grouped as Airport fleet, City rentals and Outstation, each with its last report time, speed and ignition and signal icons; the vehicles on a schematic map; a towing alert; and one vehicle's panel showing its location, coordinates, speed, heading, altitude, engine, GPS fix, GSM signal, battery voltages, model and plate number",
+          caption: "Connected vehicles grouped by fleet, each with its latest speed and ignition state. The selected vehicle shows its location, coordinates, device readings and power.",
+          aspect: "1600 / 1000",
+        },
+        note: "Screens from the platform's prototype, shown with sample data. The map is a schematic basemap in this build.",
+      },
+      {
         kind: "story",
         layout: "stack",
         title: "A vehicle is more than a location on a map",
@@ -389,6 +411,12 @@ export const products: Product[] = [
             body: "Incoming information is organised into a fleet interface, giving operators visibility into connected vehicles and their reported status.",
           },
         ],
+        shot: {
+          src: fleetDevices,
+          alt: "Asset details table listing sixteen vehicles with each one's device IMEI, group, server and position times, latitude and longitude, altitude, heading, speed, status (moving, idle, parked or offline) and connection (GPS and GSM, or no connection)",
+          caption: "Every vehicle beside its telematics device (IMEI), with the last position, heading, speed, status and connection that device reported.",
+          aspect: "1600 / 1000",
+        },
       },
       {
         kind: "signals",
@@ -402,6 +430,20 @@ export const products: Product[] = [
           { icon: "events", title: "Event monitoring", body: "Allow administrators to configure events and view the events reported by connected vehicles." },
         ],
         note: "The available information depends on the capabilities and configuration of each connected telematics device.",
+        shots: [
+          {
+            src: fleetPackets,
+            alt: "One vehicle's history for the day: a timeline of trips, parked and idle stops with engine state, and a zone-entry event, the route drawn on the map, and a table of the packets its device sent, each with fix and server time, speed, heading, altitude, ignition, GPS satellites, GSM level, battery voltage and position",
+            caption: "One vehicle's day: trips, stops and events on a timeline, beside the raw packets its device sent. Trips, reports and events are calculated from these.",
+            aspect: "1600 / 1000",
+          },
+          {
+            src: fleetAlerts,
+            alt: "Notifications panel over the fleet console: a towing alert under Needs attention with Locate and Acknowledge actions, then alerts for overspeed, low vehicle battery, a vehicle going offline and vehicles entering a depot and an airport staging bay",
+            caption: "Events reported by connected vehicles: towing, overspeed, low battery, going offline and entering a zone, with the one that needs attention first.",
+            aspect: "1600 / 1000",
+          },
+        ],
       },
       {
         kind: "story",

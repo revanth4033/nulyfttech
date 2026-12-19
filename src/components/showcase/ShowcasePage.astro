@@ -2,7 +2,6 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Nav from "../Nav.astro";
 import CtaFooter from "../sections/CtaFooter.astro";
-import HeroBackdrop from "../ui/HeroBackdrop.astro";
 import PillButton from "../ui/PillButton.astro";
 import ProductPanel from "./ProductPanel.astro";
 import {
@@ -56,10 +55,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
     data-work-host={new URL(WORK_ORIGIN).hostname}
     data-main-origin={MAIN_ORIGIN}
   >
-    <div class="sc__ground" aria-hidden="true">
-      <HeroBackdrop variant="page" />
-    </div>
-
     <div class="container sc__inner">
       {/* --- selector: desktop rail ------------------------------------- */}
       <aside class="sc__aside">
@@ -158,17 +153,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
     background: var(--c-bg-light);
   }
 
-  /* The inner pages' clouds and light, behind the top of the page only; the
-     mask lets them fade into the plain ground the stories sit on. */
-  .sc__ground {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 720px;
-    overflow: hidden;
-    pointer-events: none;
-    mask-image: linear-gradient(#000 55%, transparent);
-  }
-
   .sc__inner {
     position: relative;
     z-index: var(--z-content);
@@ -230,7 +214,7 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
     padding: 16px 16px 16px 18px;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.5);
-    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
     transition:
       background-color var(--dur-fast) var(--ease-out),
       box-shadow var(--dur-fast) var(--ease-out);
@@ -291,11 +275,10 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
       translate var(--dur-fast) var(--ease-out);
   }
 
+  /* The open project: a white item ringed in the accent — no glow. */
   .sc__item.is-active {
     background: var(--c-surface);
-    box-shadow:
-      inset 0 0 0 1px var(--c-eyebrow-border),
-      0 12px 28px -18px rgba(131, 77, 251, 0.45);
+    box-shadow: inset 0 0 0 1.5px var(--c-accent);
   }
 
   .sc__item.is-active .sc__item-num {
@@ -347,9 +330,7 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
     padding: 64px 48px;
     border-radius: 20px;
     text-align: center;
-    background:
-      radial-gradient(60% 120% at 50% 0%, rgba(131, 77, 251, 0.16), transparent 70%),
-      var(--c-eyebrow-bg);
+    background: var(--c-surface);
     box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
   }
 
@@ -419,9 +400,7 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
       padding: 4px;
       border-radius: 14px;
       background: var(--c-surface);
-      box-shadow:
-        inset 0 0 0 1px var(--c-perk-border),
-        var(--sh-card);
+      box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
     }
 
     .sc__chip {

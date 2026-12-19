@@ -27,10 +27,16 @@ import {
  * coming-soon offering carries "Talk to our team", its announcement, and no
  * closing section.
  *
- * Section headings, their second lines, body text and the card grounds are
+ * Section headings, their second lines, body text and the surfaces are
  * shared by every block component (`.pp__title`, `.pp__subtitle`, `.pp__p`,
- * `.pp__emph`, `.pp__note`, `.pp__card`, `.pp__band`), so they are written
- * as `.pp :global(...)` below; each component styles only its own layout.
+ * `.pp__emph`, `.pp__note`, `.pp__surface`), so they are written as
+ * `.pp :global(...)` below; each component styles only its own layout.
+ *
+ * A client project reads as one editorial page: its sections sit on the
+ * page ground, divided by space, and only an AI capability sits on a white
+ * surface (`.pp__surface`) — the one thing a surface means here. No
+ * gradients, glows or coloured shadows. `.pp__card` stays for the
+ * coming-soon offering, which is unchanged.
  *
  * Every project's panel is in the page; the inactive ones carry `hidden`, so
  * a switch needs no request and works the same on the subdomain. Each panel
@@ -114,7 +120,7 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
 
     if (b.kind === "workflow") {
       return (
-        <section class="pp__block pp__card pp__workflow" id={b.id} data-sc-block data-animate>
+        <section class="pp__block pp__workflow" id={b.id} data-sc-block data-animate>
           <h2 class="pp__title">{b.title}</h2>
           {b.lead && <p class="pp__subtitle">{b.lead}</p>}
           <div class="pp__workflow-flow">
@@ -204,6 +210,11 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     display: none;
   }
 
+  /* A client project: sections divided by space alone. */
+  .pp[data-kind="project"] {
+    gap: 72px;
+  }
+
   /* --- intro --------------------------------------------------------------- */
 
   .pp__intro {
@@ -211,6 +222,10 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     flex-direction: column;
     align-items: flex-start;
     padding-bottom: 16px;
+  }
+
+  .pp[data-kind="project"] .pp__intro {
+    padding-bottom: 0;
   }
 
   .pp__tags {
@@ -333,13 +348,12 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
       var(--sh-card);
   }
 
-  /* The lavender ground of a project's signature section. */
-  .pp :global(.pp__band) {
+  /* An AI capability's section: a plain white surface and a hairline. The
+     only surface a client project uses, so it marks the AI. */
+  .pp :global(.pp__surface) {
     padding: 48px;
     border-radius: 16px;
-    background:
-      radial-gradient(120% 80% at 100% 0%, rgba(131, 77, 251, 0.1), transparent 60%),
-      var(--c-eyebrow-bg);
+    background: var(--c-surface);
     box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
   }
 
@@ -362,7 +376,7 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     font-size: var(--fs-md);
     line-height: 28px;
     letter-spacing: -0.3px;
-    color: var(--c-accent);
+    color: #6624fa; /* deeper brand purple: AA on the page ground */
   }
 
   .pp :global(.pp__body) {
@@ -395,14 +409,10 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-top: 8px;
+    margin-top: -24px;
   }
 
   /* --- story --------------------------------------------------------------- */
-
-  .pp__story {
-    padding-block: 24px;
-  }
 
   .pp__story-body {
     margin-top: 20px;
@@ -411,6 +421,7 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
   .pp__story--split {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: start;
     gap: 48px;
   }
 
@@ -420,8 +431,8 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
 
   /* The closing thought: set larger, and the paragraphs read as one. */
   .pp__story--statement {
-    padding: 32px 0 32px 32px;
-    border-left: 2px solid var(--c-eyebrow-border);
+    padding: 4px 0 4px 32px;
+    border-left: 2px solid var(--c-accent);
   }
 
   .pp__story--statement .pp__p {
@@ -441,11 +452,12 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
   }
 
   .pp__devstatus {
+    max-width: 680px;
     margin-top: 32px;
-    padding: 24px 28px;
+    padding: 20px 24px;
     border-radius: 12px;
-    background: var(--c-bg-light);
-    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
   }
 
   .pp__devstatus-head {
@@ -592,20 +604,16 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
 
   /* --- the project's closing ----------------------------------------------- */
 
+  /* The project's own closing: a row under a rule, not another card — the
+     page's shared closing follows it. */
   .pp__cta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 24px 40px;
-    padding: 40px 48px;
-    border-radius: 16px;
-    background:
-      radial-gradient(90% 140% at 0% 100%, rgba(131, 77, 251, 0.14), transparent 60%),
-      var(--c-surface);
-    box-shadow:
-      inset 0 0 0 1px var(--c-eyebrow-border),
-      var(--sh-card);
+    padding-top: 40px;
+    border-top: 1px solid var(--c-eyebrow-border);
   }
 
   .pp__cta-copy {
@@ -644,10 +652,13 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     }
 
     .pp :global(.pp__card),
-    .pp :global(.pp__band),
-    .pp__cta,
+    .pp :global(.pp__surface),
     .pp__soon {
       padding: 32px;
+    }
+
+    .pp[data-kind="project"] {
+      gap: 56px;
     }
 
     /* The picture goes under the copy. */
@@ -719,11 +730,18 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     }
 
     .pp :global(.pp__card),
-    .pp :global(.pp__band),
-    .pp__cta,
+    .pp :global(.pp__surface),
     .pp__soon {
       padding: 24px 20px;
       border-radius: 14px;
+    }
+
+    .pp[data-kind="project"] {
+      gap: 44px;
+    }
+
+    .pp__cta {
+      padding-top: 32px;
     }
 
     .pp :global(.pp__title) {
@@ -737,12 +755,8 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
       letter-spacing: -0.1px;
     }
 
-    .pp__story {
-      padding-block: 16px;
-    }
-
     .pp__story--statement {
-      padding: 20px 0 20px 20px;
+      padding: 2px 0 2px 20px;
     }
 
     .pp__story--statement .pp__p {
@@ -751,7 +765,7 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     }
 
     .pp__devstatus {
-      padding: 20px;
+      padding: 18px 20px;
     }
 
     .pp__cap {

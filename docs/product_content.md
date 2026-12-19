@@ -1,5 +1,5 @@
 nuLyft Work
-Selected Work | Content Master v2.0
+Selected Work | Content Master v2.1
 Platform: work.nulyfttech.com
 Company: nuLyft Technologies Private Limited
 Purpose: Present client projects nuLyft has designed and engineered, showing how product thinking, engineering and practical AI were applied to real operational challenges.
@@ -42,7 +42,7 @@ The platform converts incoming job requirements into structured information that
 03. Build candidate context: Generate profile summaries to make relevant experience and expertise easier to review.
 04. Evaluate candidate fit: Use AI-assisted candidate scoring against the requirements.
 05. Manage recruitment operations: Connect candidate screening, evaluation, interviews, and deployment within the platform.
-Screens: a requirement's hiring pipeline, with a role-fit check for every candidate; candidate profiles and their recruitment stages, in one place.
+Screen: a requirement's hiring pipeline, with a role-fit check for every candidate. (v2.1: the separate candidate-profiles screen is no longer shown here; the asset itself is kept unchanged in the repository.)
 Beyond standard skill matching
 Giving recruiters control over what the AI looks for.
 Different recruitment requirements demand different kinds of expertise. A standard skill list may not always capture specialised application knowledge, technical tools, or domain-specific experience.
@@ -69,7 +69,16 @@ SEO title: Cortex | AI Recruitment Platform | nuLyft
 02. FLEET MANAGEMENT
 Category: Fleet management & telematics
 Status: In validation
-Visual emphasis: the connected system (vehicle → telematics device → platform) and the device signals, drawn as diagrams. No interface assets exist, so no screens are shown and no readings are invented.
+Visual emphasis: four genuine screens captured from the platform's prototype (sample data), with the connected-system diagram kept for the hardware relationship a screen cannot show.
+Story order: connected vehicles → telematics devices → incoming vehicle data → fleet monitoring → event review.
+Prototype screens (captured 1600 × 1000 at 1.5×, application only, read-only session; stored in src/assets/images/fleet/):
+* fleet-monitoring.webp, the lead screen under the hero. Caption: Connected vehicles grouped by fleet, each with its latest speed and ignition state. The selected vehicle shows its location, coordinates, device readings and power.
+  Note under it: Screens from the platform's prototype, shown with sample data. The map is a schematic basemap in this build.
+* fleet-devices.webp, under "Connecting vehicles, devices, and operations". Caption: Every vehicle beside its telematics device (IMEI), with the last position, heading, speed, status and connection that device reported.
+* fleet-packets.webp, under "From device signals to fleet visibility". Caption: One vehicle's day: trips, stops and events on a timeline, beside the raw packets its device sent. Trips, reports and events are calculated from these.
+* fleet-alerts.webp, under the packets screen. Caption: Events reported by connected vehicles: towing, overspeed, low battery, going offline and entering a zone, with the one that needs attention first.
+Map: the prototype labels its map "Schematic basemap — map SDK not wired yet". Never describe it as a live or real map.
+Sample data: vehicle names ("Ravi — Creta"), registrations, IMEIs and places in the screens are the prototype's demonstration data. The SIM number and VIN values are not visible in any capture.
 Hero content
 Fleet Management
 Turning connected vehicle data into operational visibility.
@@ -199,5 +208,12 @@ Cortex    Recruitment lifecycle in one platform, with AI candidate intelligence 
 Fleet Management    Vehicle → telematics device → data → platform, with Teltonika-supported integration. In validation.
 NxtDealer    Two AI stories: promotional content from vehicle photos, and inventory recommendations between dealers.
 
-Content status: v2.0, aligned with src/data/products.ts. Ready for review by the project owner.
+DESIGN PRINCIPLES (v2.1)
+* Every visual element has a purpose. No decorative gradients, glows, blurred orbs, background lighting or coloured shadows on the three client projects.
+* Sections sit on the page ground and size to their content. A white surface marks an AI capability only; screens carry a hairline frame and a soft neutral shadow.
+* Brand purple marks hierarchy, interaction or status, never decoration. Text in purple uses the deeper #6624fa where it must meet AA contrast.
+* Prefer editorial layouts (two-column text and interface, numbered lists, full-width screens, simple diagrams) to a card around every item.
+* The AI & Workflow Automation Coming Soon panel is intentionally unchanged, including its own gradients.
+
+Content status: v2.1, aligned with src/data/products.ts. Ready for review by the project owner.
 Cortex screens: these are the project's Figma interface designs, populated with dummy demonstration data (the company and candidate names in them are sample data, not client or candidate records). They are used exactly as designed: do not anonymise, edit or replace them.

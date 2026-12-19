@@ -4,9 +4,12 @@ import type { Block } from "../../data/products";
 
 /**
  * NxtDealer's first AI story: from vehicle photographs to a promotional post
- * or reel. The six-step workflow beside two real screens — choosing a
- * template, then the generated reel previewed — the second set a step lower
- * so the pair reads as before and after.
+ * or reel, on the white surface that marks an AI capability.
+ *
+ * The heading and its paragraphs run across the top; under them the six
+ * steps sit beside the two real screens they produce — choosing a template,
+ * then the generated reel previewed — so the list and the screens are about
+ * the same height and neither column leaves a hole.
  */
 type Promo = Extract<Block, { kind: "promo" }>;
 interface Props {
@@ -16,15 +19,17 @@ interface Props {
 const { block: b } = Astro.props;
 ---
 
-<section class="pp__block pp__band promo" id={b.id} data-sc-block data-animate>
-  <div class="promo__copy">
+<section class="pp__block pp__surface promo" id={b.id} data-sc-block data-animate>
+  <div class="promo__head">
     <h2 class="pp__title">{b.title}</h2>
     {b.lead && <p class="pp__subtitle">{b.lead}</p>}
     <div class="pp__body promo__body">
       {b.body.map((para) => <p class="pp__p">{para}</p>)}
     </div>
+  </div>
 
-    <p class="pp__p promo__intro">{b.stepsIntro}</p>
+  <div class="promo__steps-col">
+    <p class="promo__intro">{b.stepsIntro}</p>
     <ol class="promo__steps">
       {b.steps.map((step, i) => (
         <li>
@@ -33,7 +38,6 @@ const { block: b } = Astro.props;
         </li>
       ))}
     </ol>
-
     {b.after.map((para) => <p class="pp__emph promo__after">{para}</p>)}
   </div>
 
@@ -45,36 +49,45 @@ const { block: b } = Astro.props;
 <style>
   .promo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "steps phones";
     align-items: center;
-    gap: 40px;
+    gap: 36px 48px;
   }
 
-  .promo__copy {
-    min-width: 0;
+  .promo__head {
+    grid-area: head;
   }
 
   .promo__body {
     margin-top: 16px;
   }
 
+  .promo__steps-col {
+    grid-area: steps;
+    min-width: 0;
+  }
+
   .promo__intro {
-    margin-top: 24px;
+    font-size: var(--fs-body);
     font-weight: 500;
+    line-height: 26px;
     color: var(--c-ink);
   }
 
   .promo__steps {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
     margin-top: 12px;
+    border-top: 1px solid var(--c-eyebrow-border);
   }
 
   .promo__steps li {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--c-eyebrow-border);
     font-size: var(--fs-body);
     line-height: 22px;
     letter-spacing: var(--tr-body);
@@ -85,14 +98,14 @@ const { block: b } = Astro.props;
     display: grid;
     place-items: center;
     flex: none;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    font-size: var(--fs-sm);
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--c-accent);
-    background: var(--c-surface);
+    color: #6624fa; /* deeper brand purple: AA on the ground */
+    background: var(--c-bg-light);
     box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
   }
 
@@ -101,21 +114,22 @@ const { block: b } = Astro.props;
   }
 
   .promo__phones {
+    grid-area: phones;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 16px;
+    gap: 20px;
     min-width: 0;
-  }
-
-  .promo__phones > :global(*:nth-child(2)) {
-    margin-top: 48px;
   }
 
   @media (max-width: 900px) {
     .promo {
       grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
+      grid-template-areas:
+        "head"
+        "steps"
+        "phones";
+      gap: 28px;
     }
 
     .promo__phones {
@@ -127,10 +141,6 @@ const { block: b } = Astro.props;
     .promo__phones {
       grid-template-columns: minmax(0, 1fr);
       gap: 20px;
-    }
-
-    .promo__phones > :global(*:nth-child(2)) {
-      margin-top: 0;
     }
 
     .promo__steps li {
