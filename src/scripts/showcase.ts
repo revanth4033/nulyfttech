@@ -1,9 +1,10 @@
 /**
- * nuLyft Work — the product showcase (`components/showcase/*`).
+ * nuLyft Work — Selected Work (`components/showcase/*`).
  *
- * - Switches the open product in place: the story, the selector's active
- *   state, the URL (pushState), the title, description and canonical. Back
- *   and forward restore the product the URL names. A modified click (new
+ * - Switches the open project in place: the story, the selector's active
+ *   state, the URL (pushState), the title, description and canonical, and
+ *   whether the shared closing shows (`data-kind`). Back and forward restore
+ *   the project the URL names. A modified click (new
  *   tab, etc.) is left to the browser — every selector link is a real route.
  * - Takes the reader back to the top of the story on a switch.
  * - Keeps the desktop rail in view by a ScrollTrigger pin; sticky does not
@@ -12,7 +13,7 @@
  *   first blocks on a switch, and each workflow rail fills node by node.
  *   None of it runs under reduced motion; the content is simply shown.
  * - On work.nulyfttech.com the routes drop their `/work` prefix, and links to
- *   the rest of the site (nav, footer, the demo form) go to the main domain,
+ *   the rest of the site (nav, footer, the enquiry form) go to the main domain,
  *   which is where those pages live.
  */
 import { gsap, ScrollTrigger, ScrollSmoother, prefersReducedMotion, revealAll } from "./gsap";
@@ -134,7 +135,13 @@ if (root) {
         trigger: rail,
         pin: true,
         pinSpacing: false,
-        start: () => `top ${NAV_H + 24}px`,
+        // Under the nav when the rail fits the window; on a short laptop
+        // window (1366x768, 1280x720) it does not, so it pins by its foot
+        // instead and the last project and the note stay on screen.
+        start: () =>
+          rail.offsetHeight + NAV_H + 48 <= window.innerHeight
+            ? `top ${NAV_H + 24}px`
+            : "bottom bottom-=24",
         // The rail and the story start at the top of the same grid row, so
         // the rail runs out of story after exactly the difference in height.
         end: () => `+=${Math.max(0, content.offsetHeight - rail.offsetHeight)}`,
@@ -180,6 +187,8 @@ if (root) {
     next.hidden = false;
     current = slug;
     root.dataset.active = slug;
+    // Client project or upcoming offering: the shared closing follows it.
+    root.dataset.kind = next.dataset.kind;
 
     root.querySelectorAll<HTMLAnchorElement>(".sc__item, .sc__chip").forEach((a) => {
       const on = a.dataset.scLink === slug;

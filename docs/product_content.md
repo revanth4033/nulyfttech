@@ -1,168 +1,203 @@
 nuLyft Work
-Product Showcase | Content Master v1.0
+Selected Work | Content Master v2.0
 Platform: work.nulyfttech.com
 Company: nuLyft Technologies Private Limited
-Purpose: Showcase nuLyft's product innovations, engineering capabilities, and practical AI implementations to business decision-makers.
+Purpose: Present client projects nuLyft has designed and engineered, showing how product thinking, engineering and practical AI were applied to real operational challenges.
+Runtime source: src/data/products.ts. Keep this document and that file aligned; the page copy below is what the site renders.
+
+POSITIONING
+Cortex, Fleet Management and NxtDealer are client projects: platforms nuLyft designed and engineered for client businesses. They are presented as delivered work, not as nuLyft's own commercial products.
+* No client names, logos, testimonials or confidential details.
+* No customer metrics, performance claims or outcomes that are not supported by evidence.
+* No demo offers. Each project's primary button opens the existing enquiry form.
+AI & Workflow Automation is an upcoming offering of nuLyft's own. Its Coming Soon page is unchanged by this revision (see section 04).
+
+SELECTED WORK INTRODUCTION
+Shown at the top of the project selector (desktop rail; above the content on tablet and phone).
+Heading: Selected Work
+Description: We work with businesses to design and engineer digital platforms that solve real operational challenges. From AI-enabled recruitment systems to connected fleet operations and intelligent dealer platforms, our work brings together product thinking, engineering, and practical AI.
+Selector note: Client names and confidential details are withheld. AI & Workflow Automation is an upcoming offering of our own.
 
 01. CORTEX
-Category: AI Recruitment Intelligence
+Category: AI recruitment platform
+Visual emphasis: real platform screens (sample data) and a diagram of the custom AI Skills capability.
 Hero content
 Cortex
-Intelligent recruitment. Powered by AI.
-Cortex is an AI-powered recruitment management platform designed to simplify staffing operations. It connects job requirements, candidate discovery, resume analysis, screening, interview management, and candidate deployment within one unified platform.
-By combining AI-driven candidate intelligence with structured recruitment workflows, Cortex helps recruitment teams identify relevant talent and manage hiring operations more effectively.
-Primary CTA: Request a Demo
-Secondary CTA: Explore AI Capabilities
-The challenge
-Staffing companies manage multiple hiring requirements across different client organizations. Recruiters source candidates, review resumes, evaluate qualifications, coordinate interviews, and manage deployments.
-Handling these activities across disconnected tools and processes can make recruitment operations difficult to organize and track.
-Core capabilities
-01. Job Requirement Management
-Manage client job requirements and organize recruitment activities around individual hiring needs.
-02. AI Resume Parsing
-Extract and organize relevant candidate information from resumes to simplify profile review.
-03. Intelligent Job Description Analysis
-Analyze job descriptions and identify the skills, qualifications, and expertise required for a particular role.
-04. AI Candidate Scoring
-Evaluate candidate profiles against job requirements and generate match scores to help recruiters prioritize relevant candidates.
-05. Custom AI Skills (Cortex Brains)
-Create specialized AI skill definitions based on specific technologies, roles, and domain knowledge. Recruiters can upload these skills to Cortex and use them alongside job descriptions to identify candidates with matching expertise.
-06. Candidate Profile Summarization
-Generate concise candidate summaries to help recruiters understand relevant experience and qualifications.
-07. Recruitment Pipeline Management
-Manage candidate screening, interview stages, recruitment progress, and deployment to client companies.
-AI innovation spotlight
-From job descriptions to intelligent candidate discovery.
-Cortex brings together job description analysis and customizable AI skills to create a more targeted candidate discovery process.
-Recruiters can define specialized skills based on their knowledge of a particular role or technology. Cortex uses these skill definitions alongside job requirements to evaluate candidate profiles and surface high-scoring matches.
-Illustrative workflow:
-Job Description → AI Skill Extraction → Custom Skill Selection → Candidate Evaluation → Match Scores
-High-scoring matches, including 90%+ results, can help recruiters prioritize candidates for further review. Scores are indicators of matching criteria, not guarantees of candidate suitability.
-Business value
-* More structured recruitment operations.
-* AI-assisted candidate identification.
-* Better visibility into candidate profiles and matching criteria.
-* Organized recruitment workflows from requirements to deployment.
-CTA: Request a Demo
+Bringing intelligence and structure to the recruitment process.
+For a staffing business managing recruitment requirements across multiple client organisations, we designed and developed an AI-enabled platform that connects job requirements, candidate discovery, resume evaluation, and candidate deployment in one structured workflow.
+The platform brings recruitment operations together while using AI to help recruiters understand candidate profiles, evaluate relevant skills, and make more informed screening decisions.
+Primary CTA: Discuss a similar project
+Secondary CTA: See the AI capabilities (scrolls to "Beyond standard skill matching")
+Platform screen
+Ranked candidates for a requirement. Caption: A job requirement's skills, matched against candidate profiles and ranked with AI-assisted scores.
+Note: Platform screens, shown with sample data.
+The recruitment process needed a connected workflow
+Recruitment teams handle several activities simultaneously. They receive job descriptions, understand technical and domain requirements, source candidates, review resumes, evaluate qualifications, coordinate interviews, and manage candidate deployment.
+When these activities are disconnected, maintaining context across requirements and candidate profiles becomes difficult.
+We approached this by bringing the recruitment lifecycle into a unified platform, with AI supporting the stages where understanding and evaluating candidate information matters most.
+One requirement. A clearer candidate evaluation process.
+The platform converts incoming job requirements into structured information that recruiters can use throughout the recruitment process.
+01. Understand job requirements: Analyse job descriptions and extract relevant skills and qualifications.
+02. Organise candidate information: Parse resumes and structure candidate profile details.
+03. Build candidate context: Generate profile summaries to make relevant experience and expertise easier to review.
+04. Evaluate candidate fit: Use AI-assisted candidate scoring against the requirements.
+05. Manage recruitment operations: Connect candidate screening, evaluation, interviews, and deployment within the platform.
+Screens: a requirement's hiring pipeline, with a role-fit check for every candidate; candidate profiles and their recruitment stages, in one place.
+Beyond standard skill matching
+Giving recruiters control over what the AI looks for.
+Different recruitment requirements demand different kinds of expertise. A standard skill list may not always capture specialised application knowledge, technical tools, or domain-specific experience.
+We implemented a custom AI Skills capability that allows recruiters to define additional skills based on the expertise they need to identify.
+Diagram (CSS, illustrative, using the sample requirement shown above):
+Job requirement (skills extracted from the job description): Python, Django, AWS, Docker, Kubernetes
++ Custom AI Skills (defined by the recruiter): Specialised application knowledge, Technical tools, Domain-specific experience
+→ AI-assisted evaluation: Candidate profiles assessed against both sets of criteria
+These skills can be used alongside job requirements to help evaluate candidate profiles against more specific criteria.
+This gives recruitment teams greater flexibility in how candidate expertise is assessed, rather than relying only on predefined skill categories.
+From job description to deployment
+Job requirement → Skill extraction* → Candidate discovery → Resume analysis* → AI-assisted evaluation* → Recruiter review → Candidate deployment
+(* AI-assisted steps)
+Each stage contributes to a more structured recruitment process, with candidate information and evaluation context available within the same platform.
+What this enables
+Recruiters get a unified view of job requirements and candidate information, with AI-assisted tools supporting resume analysis, skill matching, and evaluation.
+The result is a platform built around the actual recruitment workflow, giving teams a more organised way to manage candidate discovery and hiring operations.
+Closing
+Building a smarter recruitment platform?
+We design and engineer recruitment solutions that connect complex hiring workflows with practical AI capabilities.
+CTA: Discuss a similar project
+SEO title: Cortex | AI Recruitment Platform | nuLyft
 
 02. FLEET MANAGEMENT
-Category: GPS Tracking & Telematics
+Category: Fleet management & telematics
+Status: In validation
+Visual emphasis: the connected system (vehicle → telematics device → platform) and the device signals, drawn as diagrams. No interface assets exist, so no screens are shown and no readings are invented.
 Hero content
 Fleet Management
-Connected vehicles. Smarter fleet visibility.
-Fleet Management is a GPS-enabled vehicle tracking and management platform designed for car rental businesses and fleet operators.
-By connecting vehicle-mounted telematics devices with a centralized application, the platform brings live vehicle information, tracking data, and event monitoring into one unified experience.
-It helps fleet operators monitor their vehicles and access important vehicle-related information through a modern management interface.
-Primary CTA: Request a Demo
-Secondary CTA: Explore Platform Capabilities
-The challenge
-Fleet operators need continuous visibility into their vehicles and the information generated by connected tracking devices.
-Accessing vehicle locations, monitoring vehicle activity, and reviewing telematics data can become difficult when information is fragmented or presented through outdated interfaces.
-The objective is to bring this information together through a clear and intuitive fleet management experience.
-Core capabilities
-01. Live GPS Vehicle Tracking
-View vehicle locations and geographic coordinates through connected tracking devices.
-02. Real-Time Vehicle Monitoring
-Access available vehicle information, including ignition status, speed, GPS coordinates, and other supported telemetry.
-03. Telematics Device Integration
-Connect supported GPS tracking hardware, including Teltonika devices, to retrieve vehicle-related information.
-04. Configurable Event Monitoring
-Allow administrators to configure event conditions and monitor when supported vehicle events occur.
-05. Centralized Fleet Visibility
-Bring connected vehicle information together within a unified interface for easier fleet monitoring and management.
-Technology spotlight
-From connected devices to centralized fleet intelligence.
-Fleet Management connects physical vehicles, GPS hardware, telematics data, and a centralized digital application.
-Data flow:
-Connected Vehicles → GPS / Telematics Devices → Vehicle Data → Fleet Management Platform
-Available information can include:
-* Live vehicle location.
-* Latitude and longitude.
-* Ignition status.
-* Speed.
-* Device-supported telemetry.
-* Configured vehicle events.
-Product development status
-Product design and development are complete. The application is undergoing final functional testing and validation of data fetching and display from connected telematics devices.
-Demonstrations are available.
-Business value
-* Centralized visibility into fleet operations.
-* Live access to available vehicle information.
-* Connected telematics infrastructure.
-* A more intuitive vehicle monitoring experience.
-CTA: Request a Demo
+Turning connected vehicle data into operational visibility.
+For a fleet and vehicle operations business, we designed and developed a fleet management platform that brings GPS and telematics data into one central interface.
+By integrating with connected vehicle devices, the platform enables operators to monitor vehicle locations, review operational status, and track events using the information reported by their installed hardware.
+Primary CTA: Discuss a similar project
+Secondary CTA: See how it connects (scrolls to "Connecting vehicles, devices, and operations")
+A vehicle is more than a location on a map
+Fleet operators need to understand what is happening across their vehicles, not simply where each vehicle is located.
+Location, ignition status, speed, GPS coordinates, and device-supported events all contribute to understanding vehicle activity.
+We built the platform around this information, connecting telematics data with a central interface where fleet administrators can monitor their vehicles and review incoming events.
+Connecting vehicles, devices, and operations
+The solution brings together the vehicle, its installed telematics device, incoming data, and the fleet monitoring interface.
+Vehicle connectivity: Vehicles are equipped with GPS and telematics hardware that reports supported information to the platform.
+Telematics integration (Teltonika supported): The platform integrates with supported devices, including Teltonika hardware, to receive vehicle-related data.
+Centralised monitoring: Incoming information is organised into a fleet interface, giving operators visibility into connected vehicles and their reported status.
+From device signals to fleet visibility
+The platform brings several types of vehicle information into one place.
+Live vehicle location: View the location of connected vehicles.
+Ignition status: Monitor the ignition information reported by the device.
+Speed monitoring: Review vehicle speed data.
+GPS coordinates: Access latitude and longitude information.
+Event monitoring: Allow administrators to configure events and view the events reported by connected vehicles.
+Note: The available information depends on the capabilities and configuration of each connected telematics device.
+Designed around real device data
+A fleet monitoring platform is only as useful as the information it receives from connected hardware.
+Our implementation focuses on connecting device data with the application interface, so the information displayed reflects what the installed telematics devices actually support.
+This creates a foundation for fleet operators to monitor connected vehicles through a centralised digital platform.
+From connected vehicles to informed operations
+Vehicle → Telematics device → Incoming GPS & vehicle data → Fleet management platform → Vehicle monitoring & event review
+Current development status (In validation)
+The platform has been designed and developed, with device integration and telemetry behaviour undergoing validation.
+Closing
+Building a connected fleet management solution?
+We help businesses turn device connectivity and operational data into practical digital platforms.
+CTA: Discuss a similar project
+SEO title: Fleet Management | Fleet & Telematics Platform | nuLyft
 
 03. NXTDEALER
-Category: AI-Powered Dealer Commerce
+Category: AI-powered dealer commerce
+Visual emphasis: two AI stories (promotional content from vehicle photos; inventory recommendations between dealers), with the inventory and marketplace screens. The recommendation is a diagram: there is no recommendation screen, and no AI output is shown.
 Hero content
 NxtDealer
-Manage inventory. Create with AI. Discover new opportunities.
-NxtDealer is an AI-powered two-wheeler dealer platform that brings vehicle inventory management, promotional content creation, and dealer-to-dealer trading into one connected mobile experience.
-From organizing vehicle stock and generating promotional content to discovering available inventory across the dealer network, NxtDealer helps dealers manage more of their vehicle business through a single platform.
-Primary CTA: Request a Demo
-Secondary CTA: Explore AI Capabilities
-The challenge
-Two-wheeler dealers need to manage inventory, promote available vehicles, discover additional stock, and connect with other dealers.
-These activities often happen across different tools and disconnected business relationships.
-A dealer may have demand for a particular vehicle but limited stock, while another dealer may have available inventory without enough local demand.
-NxtDealer connects these everyday dealership activities through a shared dealer ecosystem.
-Core capabilities
-01. Vehicle Inventory Management
-Add, organize, and manage vehicle stock with detailed specifications and photographs.
-02. AI-Powered Promotional Content
-Transform vehicle photos into promotional posts and reels using available formats, templates, music, and voice customization.
-03. Dealer-to-Dealer Marketplace
-Publish selected inventory and make vehicles discoverable to other dealers looking for matching stock.
-04. AI-Powered Inventory Recommendations
-Identify potential inventory opportunities between dealers by analyzing vehicle demand, sales patterns, and stock availability.
-05. Direct Dealer Connections
-Discover available vehicles and contact other dealers directly through WhatsApp or phone.
-AI innovation spotlight
-Turning dealer networks into intelligent trading opportunities.
-NxtDealer goes beyond traditional inventory management and vehicle listings.
-Its AI recommendation capability identifies potential connections between dealers based on their inventory and sales patterns.
-Example workflow:
-A dealer in Visakhapatnam regularly sells Suzuki Access 125 scooters and has limited stock available.
-Another dealer in Hyderabad has more Access 125 vehicles in inventory but fewer local customers looking for them.
-NxtDealer identifies this potential relationship and recommends the Hyderabad dealer as a possible inventory source for the Visakhapatnam dealer.
-The process:
-Dealer Sales Patterns → Inventory Analysis → AI Recommendation → Dealer Connection → Potential Stock Opportunity
-This helps dealers discover opportunities beyond their existing inventory and local network.
-AI content creation
-From vehicle photos to promotional content, powered by AI.
-Dealers can select a vehicle from their inventory and transform its photographs into promotional content.
+Connecting vehicle inventory with smarter dealer opportunities.
+For a two-wheeler dealer business, we designed and developed a digital platform that brings inventory management, AI-powered promotional content, and dealer-to-dealer discovery into one connected experience.
+The platform helps dealers manage their vehicle stock, promote available inventory, discover potential sourcing opportunities, and connect directly with other dealers.
+Primary CTA: Discuss a similar project
+Secondary CTA: See the AI capabilities (scrolls to "Turning vehicle photos into promotional content")
+Dealer operations need more than inventory management
+Managing a vehicle inventory is only one part of running a dealership.
+Dealers also need to present their available stock, create promotional content, identify vehicles that customers are looking for, and find other dealers who may have the inventory they need.
+We developed NxtDealer to connect these activities, making inventory more visible and dealer-to-dealer discovery part of the same digital experience.
+Making every vehicle easier to manage and promote
+A structured inventory experience
+Dealers can add and manage vehicle records with details such as:
+* Brand, model, and variant
+* Kilometres and ownership information
+* Vehicle photographs
+* Inventory availability
+The platform provides a structured way to maintain vehicle information and make available stock discoverable.
+Screens: vehicle stock, with marketplace visibility for each vehicle; adding a vehicle, one detail at a time.
+Turning vehicle photos into promotional content
+AI-powered content creation for dealers.
+Creating promotional material for every available vehicle can take time and effort.
+We integrated AI-assisted content generation that allows dealers to create promotional posts and reels directly from vehicle photographs.
 The workflow includes:
-1. Select a vehicle.
-2. Choose a promotional format, such as a post or reel.
-3. Select a suitable template.
-4. Customize music and voice options.
-5. Generate, preview, and refine the content before sharing.
-Business value
-* Organized vehicle inventory.
-* Easier promotional content creation.
-* Greater inventory visibility across the dealer network.
-* AI-assisted stock sourcing opportunities.
-* Direct connections between dealers.
-CTA: Request a Demo
+1. Select a vehicle from the inventory.
+2. Choose whether to create a post or reel.
+3. Select a visual template.
+4. Customise available music and voice options.
+5. Generate and preview the content.
+6. Refine and share the final promotion.
+This makes promotional content creation part of the dealer's inventory workflow.
+Screens: choosing a template for the selected vehicle; the generated reel, previewed with the vehicle's details.
+Connecting dealer inventory with market opportunities
+AI-assisted inventory recommendations.
+A dealer may have strong demand for a particular vehicle model but limited stock. Somewhere else in the dealer network, another dealer may have that vehicle available.
+We developed an AI-assisted recommendation capability that considers dealer sales activity and available inventory to identify potential sourcing opportunities.
+Diagram (CSS):
+Dealer A: Sales activity: Strong demand for a model. Available stock: Limited.
+Dealer B: Available stock: The same model, available.
+AI recommendation → A possible match, and a recommended connection between the two dealers.
+For example, when one dealer shows demand for a particular model while another has available stock, the platform can identify a possible match and recommend a connection between the two.
+Instead of treating every dealership as an isolated inventory source, the platform helps surface opportunities across the dealer network.
+From inventory to a dealer connection
+Add vehicle inventory → Create AI promotional content* → Discover dealer inventory → Receive potential AI recommendations* → Connect directly with dealers
+(* AI-assisted steps)
+The marketplace also enables dealers to discover relevant vehicles and contact other dealers through WhatsApp or phone.
+Screen: the dealer marketplace, with WhatsApp and contact on every listing.
+Bringing dealer operations into one experience
+NxtDealer combines inventory management, promotional content creation, and dealer discovery within a single platform.
+It connects the operational side of managing stock with the promotional and sourcing activities that help dealers work across a wider network.
+Closing
+Building a digital platform for your dealer network?
+We design and engineer business platforms that connect inventory, intelligent automation, and digital commerce workflows.
+CTA: Discuss a similar project
+SEO title: NxtDealer | AI-Powered Dealer Commerce Platform | nuLyft
 
-SHARED CONTENT PRINCIPLES
-All product showcases should follow a consistent content hierarchy:
-1. Product category and product name.
-2. Main product headline.
-3. Short product introduction.
-4. Business challenge.
-5. Main product interface and visuals.
-6. Key capabilities.
-7. AI or technology innovation.
-8. Product workflow.
-9. Business value.
-10. Request a Demo CTA.
-Product positioning summary
-Product    Primary innovation
-Cortex    AI-driven recruitment intelligence and customizable skill-based candidate matching.
-Fleet Management    Connected GPS and telematics data with centralized vehicle monitoring.
-NxtDealer    AI promotional content and intelligent dealer-to-dealer inventory recommendations.
-Future addition: AI & Workflow Automation. Its content will be added after the product and service details are finalized separately.
+04. AI & WORKFLOW AUTOMATION (COMING SOON)
+Unchanged in this revision. An upcoming offering of nuLyft's own, not a client project. Recorded here as the page currently reads; edit it only when the offering's details are finalised.
+Category: AI integration · AI agents · RPA automation
+Status: Coming soon
+AI that fits the way your business works.
+We help businesses bring AI into their existing applications and workflows, build intelligent AI agents, and automate repetitive processes using RPA solutions.
+Our focus is on making existing products, business operations, and everyday workflows smarter through practical AI integration and automation.
+Areas of focus: Custom AI integration; AI agents; RPA automation.
+Something intelligent is in the works.
+Primary CTA: Talk to our team
 
-Content status: Master draft ready for final product-owner and technical review.
-All public-facing feature claims should be checked against the current working application before publication. Any customer metrics, performance claims, integrations, and outcomes must be supported by actual product evidence.
+SHARED CLOSING
+Shown under the three client projects; not under the Coming Soon page.
+Have a business challenge worth solving?
+Whether you are building a new digital product, modernising an existing platform, or exploring practical AI integration, we work with businesses to turn complex requirements into useful digital solutions.
+CTA: Start a conversation (opens the contact form)
+
+CONTENT PRINCIPLES
+* Each project tells its own story. There is no fixed case-study template; the structure follows what the project is about and what genuine material exists for it.
+* No eyebrow labels above headings (no "Selected work", "The challenge", "The solution", "Our approach", "The outcome"). The project category and development status stay as metadata.
+* Headings, labels and buttons are in sentence case; proper names and acronyms keep their capitals. The brand is always "nuLyft".
+* Genuine assets only: real interface screens, shown with sample data. Where no asset exists, use a diagram built in CSS or from the icon set. No mock-ups, stock imagery, invented statistics, fabricated results or AI outputs.
+* No "Product showcase", "our product", "Demo available" or "Request a demo" wording.
+* Every feature claim must be checked against the delivered platform before publication.
+
+Project positioning summary
+Project    Emphasis
+Cortex    Recruitment lifecycle in one platform, with AI candidate intelligence and recruiter-defined AI Skills.
+Fleet Management    Vehicle → telematics device → data → platform, with Teltonika-supported integration. In validation.
+NxtDealer    Two AI stories: promotional content from vehicle photos, and inventory recommendations between dealers.
+
+Content status: v2.0, aligned with src/data/products.ts. Ready for review by the project owner.
+Cortex screens: these are the project's Figma interface designs, populated with dummy demonstration data (the company and candidate names in them are sample data, not client or candidate records). They are used exactly as designed: do not anonymise, edit or replace them.

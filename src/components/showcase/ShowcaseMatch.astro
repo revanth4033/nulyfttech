@@ -1,0 +1,232 @@
+---
+import type { Block } from "../../data/products";
+import { sparkle } from "./glyphs";
+
+/**
+ * NxtDealer's second AI story: sales activity at one dealer and available
+ * stock at another, joined by an AI recommendation into a possible match.
+ * The dealers are "Dealer A" and "Dealer B" — the copy describes the
+ * mechanism, not a real pair, and no client or dealer is named.
+ *
+ * Across on desktop (dealer, link, dealer, then the outcome under the link);
+ * stacked on a phone with the link running down between them.
+ */
+type Match = Extract<Block, { kind: "match" }>;
+interface Props {
+  block: Match;
+}
+
+const { block: b } = Astro.props;
+const [a, z] = b.dealers;
+---
+
+<section class="pp__block pp__card match" id={b.id} data-sc-block data-animate>
+  <h2 class="pp__title">{b.title}</h2>
+  {b.lead && <p class="pp__subtitle">{b.lead}</p>}
+  <div class="pp__body match__body">
+    {b.body.map((para) => <p class="pp__p">{para}</p>)}
+  </div>
+
+  <figure class="match__fig">
+    <div class="match__pair">
+      {[a, z].map((dealer, i) => (
+        <div class:list={["match__dealer", i === 0 ? "match__dealer--a" : "match__dealer--b"]}>
+          <p class="match__name">{dealer.name}</p>
+          <dl class="match__rows">
+            {dealer.rows.map((row) => (
+              <div>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+      <div class="match__link" aria-hidden="true">
+        <span class="match__line"></span>
+        <span class="match__chip">
+          <svg viewBox="0 0 10 10" width="10" height="10" set:html={sparkle} />
+          {b.link}
+        </span>
+      </div>
+    </div>
+    <figcaption class="match__outcome">{b.outcome}</figcaption>
+  </figure>
+
+  <div class="pp__body match__after">
+    {b.after.map((para) => <p class="pp__p">{para}</p>)}
+  </div>
+</section>
+
+<style>
+  .match__body {
+    margin-top: 16px;
+  }
+
+  .match__fig {
+    margin-top: 32px;
+    padding: 28px;
+    border-radius: 12px;
+    background:
+      radial-gradient(70% 120% at 50% 100%, rgba(131, 77, 251, 0.08), transparent 70%),
+      var(--c-bg-light);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  .match__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .match__dealer {
+    grid-row: 1;
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  .match__dealer--a {
+    grid-column: 1;
+  }
+
+  .match__dealer--b {
+    grid-column: 3;
+  }
+
+  .match__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--c-heading);
+  }
+
+  .match__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .match__rows dt {
+    font-size: var(--fs-xs);
+    line-height: 18px;
+    color: var(--c-muted);
+  }
+
+  .match__rows dd {
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--c-ink);
+  }
+
+  .match__link {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+    display: grid;
+    place-items: center;
+  }
+
+  .match__line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 2px dashed var(--c-eyebrow-border);
+  }
+
+  .match__chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--c-surface);
+    background: var(--c-accent);
+    box-shadow: 0 8px 20px -10px rgba(131, 77, 251, 0.8);
+  }
+
+  /* The result, hanging from the recommendation. */
+  .match__outcome {
+    position: relative;
+    max-width: 440px;
+    margin: 36px auto 0;
+    padding: 14px 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--c-ink);
+    background: var(--c-surface);
+    box-shadow:
+      inset 0 0 0 1.5px var(--c-accent),
+      0 12px 28px -18px rgba(131, 77, 251, 0.5);
+  }
+
+  .match__outcome::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 36px;
+    background: var(--c-accent);
+  }
+
+  .match__after {
+    margin-top: 28px;
+  }
+
+  @media (max-width: 700px) {
+    .match__fig {
+      padding: 20px;
+    }
+
+    /* The two dealers stack, the recommendation between them. */
+    .match__pair {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 64px auto;
+    }
+
+    .match__dealer--a,
+    .match__dealer--b {
+      grid-column: 1;
+    }
+
+    .match__dealer--b {
+      grid-row: 3;
+    }
+
+    .match__link {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .match__line {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      right: auto;
+      border-top: 0;
+      border-left: 2px dashed var(--c-eyebrow-border);
+    }
+
+    .match__outcome {
+      margin-top: 28px;
+    }
+
+    .match__outcome::before {
+      height: 28px;
+    }
+  }
+</style>

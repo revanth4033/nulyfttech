@@ -1,0 +1,168 @@
+---
+import ShowcaseShot from "./ShowcaseShot.astro";
+import type { Block } from "../../data/products";
+import { sparkle } from "./glyphs";
+
+/**
+ * NxtDealer: the dealer's journey from adding a vehicle to contacting
+ * another dealer, read down a rail beside the real marketplace screen where
+ * that contact happens. The AI-assisted steps carry the sparkle.
+ */
+type Journey = Extract<Block, { kind: "journey" }>;
+interface Props {
+  block: Journey;
+}
+
+const { block: b } = Astro.props;
+const ai = b.ai ?? [];
+---
+
+<section class="pp__block pp__card jrn" id={b.id} data-sc-block data-animate>
+  <div class="jrn__copy">
+    <h2 class="pp__title">{b.title}</h2>
+    {b.lead && <p class="pp__subtitle">{b.lead}</p>}
+
+    <ol class="jrn__steps" aria-label={b.label}>
+      {b.steps.map((step, i) => (
+        <li class:list={["jrn__step", { "jrn__step--ai": ai.includes(i) }]}>
+          <span class="jrn__dot" aria-hidden="true">
+            {ai.includes(i) && <svg viewBox="0 0 10 10" width="10" height="10" set:html={sparkle} />}
+          </span>
+          <span class="jrn__text">
+            {step}
+            {ai.includes(i) && <span class="jrn__ai">AI-assisted</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="pp__body jrn__body">
+      {b.body.map((para) => <p class="pp__p">{para}</p>)}
+    </div>
+  </div>
+
+  <div class="jrn__media">
+    <ShowcaseShot shot={b.shot} frame="phone" />
+  </div>
+</section>
+
+<style>
+  .jrn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .jrn__copy {
+    min-width: 0;
+  }
+
+  .jrn__steps {
+    display: flex;
+    flex-direction: column;
+    margin-top: 28px;
+  }
+
+  .jrn__step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 40px;
+    padding-bottom: 14px;
+  }
+
+  .jrn__step:last-child {
+    padding-bottom: 0;
+  }
+
+  .jrn__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    bottom: -2px;
+    left: 13px;
+    width: 2px;
+    background: var(--c-eyebrow-border);
+  }
+
+  .jrn__dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 2px var(--c-eyebrow-border);
+  }
+
+  .jrn__dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-accent);
+  }
+
+  .jrn__step--ai .jrn__dot {
+    color: var(--c-surface);
+    background: var(--c-accent);
+    box-shadow: 0 8px 18px -8px rgba(131, 77, 251, 0.8);
+  }
+
+  .jrn__step--ai .jrn__dot::after {
+    display: none;
+  }
+
+  .jrn__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--c-ink);
+  }
+
+  .jrn__ai {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    /* The deeper brand purple (PillButton's hover): the accent on this tint
+       is 4.18:1, under AA for 11px text; this is 5.8:1. */
+    color: #6624fa;
+    background: var(--c-eyebrow-bg);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .jrn__body {
+    margin-top: 28px;
+  }
+
+  .jrn__media {
+    min-width: 0;
+  }
+
+  @media (max-width: 900px) {
+    .jrn {
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 32px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .jrn {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jrn__text {
+      font-size: 15px;
+    }
+  }
+</style>

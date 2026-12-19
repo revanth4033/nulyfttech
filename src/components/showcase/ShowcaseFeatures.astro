@@ -1,0 +1,251 @@
+---
+import ShowcaseShot from "./ShowcaseShot.astro";
+import type { Block } from "../../data/products";
+
+/**
+ * What a platform does, beside the real screens that show it.
+ *
+ * Cortex: the heading runs across, then the five things the platform does
+ * with a requirement — a numbered list joined by a rail — beside two
+ * browser screens stacked. NxtDealer: two phone screens on the left and the
+ * vehicle record's details as chips on the right (`reverse`).
+ *
+ * Typography and the card ground come from ProductPanel (`.pp__*`).
+ */
+type Features = Extract<Block, { kind: "features" }>;
+interface Props {
+  block: Features;
+}
+
+const { block: b } = Astro.props;
+---
+
+<section
+  class:list={["pp__block", "pp__card", "feat", `feat--${b.frame}`, { "feat--reverse": b.reverse }]}
+  id={b.id}
+  data-sc-block
+  data-animate
+>
+  <div class="feat__head">
+    <h2 class="pp__title">{b.title}</h2>
+    {b.lead && <p class="pp__subtitle">{b.lead}</p>}
+  </div>
+
+  <div class="feat__copy">
+    <div class="pp__body">
+      {b.intro.map((para) => <p class="pp__p">{para}</p>)}
+    </div>
+
+    {b.items && (
+      <ol class="feat__items">
+        {b.items.map((item, i) => (
+          <li class="feat__item">
+            <span class="feat__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h3 class="feat__item-title">{item.title}</h3>
+              <p class="feat__item-body">{item.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+
+    {b.chips && (
+      <ul class="feat__chips">
+        {b.chips.map((chip) => <li>{chip}</li>)}
+      </ul>
+    )}
+
+    {b.after && (
+      <div class="pp__body feat__after">
+        {b.after.map((para) => <p class="pp__p">{para}</p>)}
+      </div>
+    )}
+  </div>
+
+  <div class="feat__media">
+    {b.shots.map((shot) => <ShowcaseShot shot={shot} frame={b.frame} />)}
+  </div>
+</section>
+
+<style>
+  .feat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-areas:
+      "head head"
+      "copy media";
+    gap: 28px 40px;
+  }
+
+  .feat__head {
+    grid-area: head;
+  }
+
+  .feat__copy {
+    grid-area: copy;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .feat__media {
+    grid-area: media;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  /* --- the numbered list, joined by a rail ---------------------------------- */
+
+  .feat__items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .feat__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: 20px;
+  }
+
+  .feat__item:last-child {
+    padding-bottom: 0;
+  }
+
+  .feat__item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 36px;
+    bottom: 4px;
+    left: 15px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--c-eyebrow-border);
+  }
+
+  .feat__num {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #6624fa; /* deeper brand purple: AA on the tint */
+    background: var(--c-eyebrow-bg);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .feat__item-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-body);
+    line-height: 24px;
+    color: var(--c-heading);
+  }
+
+  .feat__item-body {
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    line-height: 22px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  /* --- the record's details, as chips --------------------------------------- */
+
+  .feat__chips {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feat__chips li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--c-ink);
+    background: var(--c-bg-light);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  .feat__chips li::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--c-accent);
+  }
+
+  /* --- phones on the left --------------------------------------------------- */
+
+  .feat--reverse {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "media head"
+      "media copy";
+    align-items: start;
+  }
+
+  .feat--phone .feat__media {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
+  /* The second phone sits a step lower, so the pair reads as a sequence. */
+  .feat--phone .feat__media > :global(*:nth-child(2)) {
+    margin-top: 40px;
+  }
+
+  /* --- tablet and phone ----------------------------------------------------- */
+
+  @media (max-width: 900px) {
+    .feat,
+    .feat--reverse {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "head"
+        "copy"
+        "media";
+    }
+
+    .feat--browser .feat__media {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feat--phone .feat__media {
+      max-width: 520px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .feat--browser .feat__media,
+    .feat--phone .feat__media {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feat--phone .feat__media > :global(*:nth-child(2)) {
+      margin-top: 0;
+    }
+
+    .feat__chips li {
+      font-size: 15px;
+    }
+  }
+</style>

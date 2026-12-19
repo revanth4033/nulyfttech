@@ -1,23 +1,34 @@
 /**
- * nuLyft Work — the product showcase (`/work`, published on
- * work.nulyfttech.com). Rendered by `components/showcase/*`, switched by
- * `scripts/showcase.ts`.
+ * nuLyft Work — Selected Work (`/work`, published on work.nulyfttech.com).
+ * Rendered by `components/showcase/*`, switched by `scripts/showcase.ts`.
  *
- * Copy comes from `docs/product_content.md` (Content Master v1.0), set in
- * the house sentence case. Each product tells its story as an ordered list
- * of blocks, so a product can drop a block it has nothing for (Fleet
- * Management has no screens yet) or carry two spotlights (NxtDealer). To add
- * a product, append an entry to `products`; its route, selector item,
+ * The first three entries are client projects: platforms nuLyft designed and
+ * engineered for client businesses. They are presented as delivered work, not
+ * as nuLyft's own products, and never name the client — no client names,
+ * logos, testimonials or confidential details. The fourth is an upcoming
+ * offering of nuLyft's own and carries `availability: "coming-soon"`.
+ *
+ * Copy comes from `docs/product_content.md` (Content Master v2.0); keep the
+ * two in step. Each project tells its story as an ordered list of blocks,
+ * and the block kinds are deliberately project-shaped rather than one
+ * case-study template: Cortex leads with its screens and the custom AI Skills
+ * diagram, Fleet Management with the vehicle-to-platform system (it has no
+ * interface assets), NxtDealer with its two AI stories. No block carries an
+ * eyebrow label — headings say what the section is.
+ *
+ * To add an entry, append it to `products`; its route, selector item,
  * metadata and subdomain path all follow from it — the subdomain rewrite in
  * `vercel.json` lists the slugs and needs the new one too.
  */
 import type { ImageMetadata } from "astro";
 
 import cortexRanked from "../assets/images/cap-design/aster-feature.jpg";
-import cortexDashboard from "../assets/images/cap-design/aster-hero.jpg";
+import cortexCandidates from "../assets/images/cap-design/aster-feature-2.jpg";
 import cortexPipeline from "../assets/images/cap-design/aster-feature-3.jpg";
 import dealerStock from "../assets/images/cap-design/auto-feature-5.jpg";
+import dealerBrand from "../assets/images/cap-design/auto-phone-3.jpg";
 import dealerTemplates from "../assets/images/cap-design/auto-feature-4.jpg";
+import dealerReel from "../assets/images/cap-design/auto-phone-2.jpg";
 import dealerMarketplace from "../assets/images/cap-design/auto-feature.jpg";
 
 /** The public home of the showcase. Canonical URLs point here. */
@@ -25,6 +36,7 @@ export const WORK_ORIGIN = "https://work.nulyfttech.com";
 /** Where the showcase's links to the rest of the site go when it is served there. */
 export const MAIN_ORIGIN = "https://nulyfttech.com";
 
+/** Real interface screens only — never a mock-up made for this page. */
 export interface Shot {
   src: ImageMetadata;
   alt: string;
@@ -34,20 +46,123 @@ export interface Shot {
 export interface Capability {
   title: string;
   body: string;
-  /** Marks the capabilities where AI does the work — shown as a tag. */
-  ai?: boolean;
+}
+
+/** Line glyphs for the diagrams; drawn in `components/showcase/glyphs.ts`. */
+export type Glyph =
+  | "vehicle"
+  | "device"
+  | "data"
+  | "platform"
+  | "review"
+  | "location"
+  | "ignition"
+  | "speed"
+  | "coordinates"
+  | "events";
+
+/** A section heading with an optional second line under it. */
+interface Heading {
+  id?: string;
+  title: string;
+  /** A short line under the title, in the accent ink — not an eyebrow. */
+  lead?: string;
 }
 
 export type Block =
-  | { kind: "challenge"; id?: string; label: string; body: string[] }
-  | {
-      kind: "gallery";
-      id?: string;
-      label: string;
+  /** One wide interface screen, straight after the intro (Cortex). */
+  | { kind: "screen"; id?: string; shot: Shot; note: string }
+  /**
+   * Running text under a heading. `split` sets the heading beside the text;
+   * `statement` sets one closing thought larger. `emphasis` is the
+   * paragraph that turns from the problem to what was built.
+   */
+  | (Heading & {
+      kind: "story";
+      layout: "split" | "stack" | "statement";
+      body: string[];
+      emphasis?: string;
+    })
+  /**
+   * What the platform does, beside the real screens that show it — numbered
+   * items (Cortex) or a list of record details as chips (NxtDealer).
+   */
+  | (Heading & {
+      kind: "features";
+      intro: string[];
+      items?: Capability[];
+      chips?: string[];
+      after?: string[];
       frame: "browser" | "phone";
       shots: Shot[];
+      /** Screens on the left. */
+      reverse?: boolean;
+    })
+  /** A workflow drawn as connected nodes; `ai` marks the AI-assisted steps. */
+  | (Heading & {
+      kind: "workflow";
+      /** Names the list for assistive tech; it is not shown. */
+      label: string;
+      steps: string[];
+      icons?: Glyph[];
+      ai?: number[];
+      body: string[];
+      /** A development status set apart under the workflow. */
+      status?: { title: string; chip: string; body: string };
+    })
+  /** Cortex: job-requirement skills and recruiter-defined AI Skills, together. */
+  | (Heading & {
+      kind: "skills";
+      body: string[];
+      diagram: {
+        requirement: { title: string; note: string; items: string[] };
+        custom: { title: string; note: string; items: string[] };
+        result: { title: string; body: string };
+        caption: string;
+      };
+      after: string[];
+    })
+  /** Fleet Management: vehicle, device and platform as one connected system. */
+  | (Heading & {
+      kind: "system";
+      body: string[];
+      parts: { icon: Glyph; title: string; body: string; tag?: string }[];
+    })
+  /** Fleet Management: what the connected devices report. */
+  | (Heading & {
+      kind: "signals";
+      body: string[];
+      items: { icon: Glyph; title: string; body: string }[];
       note: string;
-    }
+    })
+  /** NxtDealer: from vehicle photos to a promotional post or reel. */
+  | (Heading & {
+      kind: "promo";
+      body: string[];
+      stepsIntro: string;
+      steps: string[];
+      after: string[];
+      shots: [Shot, Shot];
+    })
+  /** NxtDealer: demand at one dealer, stock at another, one recommendation. */
+  | (Heading & {
+      kind: "match";
+      body: string[];
+      dealers: [MatchDealer, MatchDealer];
+      link: string;
+      outcome: string;
+      after: string[];
+    })
+  /** NxtDealer: the dealer journey beside the marketplace screen. */
+  | (Heading & {
+      kind: "journey";
+      label: string;
+      steps: string[];
+      ai?: number[];
+      body: string[];
+      shot: Shot;
+    })
+  /* --- the coming-soon offering --- */
   | {
       kind: "capabilities";
       id?: string;
@@ -56,7 +171,7 @@ export type Block =
       /** Cards across on desktop; two by default. */
       columns?: 2 | 3;
     }
-  /** A product still in the works: what is coming, beside the connected
+  /** An offering still in the works: what is coming, beside the connected
       picture, with the enquiry button. */
   | {
       kind: "announcement";
@@ -65,34 +180,12 @@ export type Block =
       title: string;
       body: string[];
       visual: { hub: string; nodes: [string, string, string] };
-    }
-  | {
-      kind: "spotlight";
-      id?: string;
-      label: string;
-      title: string;
-      body: string[];
-      /** A step-by-step flow drawn as connected chips. */
-      flow?: { label: string; steps: string[]; icons?: FlowIcon[] };
-      /** The worked example of two dealers, drawn as a pair of cards. */
-      example?: {
-        label: string;
-        parties: { place: string; text: string }[];
-        outcome: string;
-      };
-      /** A numbered how-to list. */
-      steps?: { label: string; items: string[] };
-      /** A list of facts, drawn as chips. */
-      list?: { label: string; items: string[] };
-      /** Text after the visual. */
-      after?: string[];
-      /** A qualifying note, set apart. */
-      note?: string;
-    }
-  | { kind: "status"; id?: string; label: string; status: string; body: string[] }
-  | { kind: "value"; id?: string; label: string; items: string[] };
+    };
 
-export type FlowIcon = "vehicle" | "device" | "data" | "platform";
+export interface MatchDealer {
+  name: string;
+  rows: { label: string; value: string }[];
+}
 
 export interface Product {
   slug: string;
@@ -101,17 +194,19 @@ export interface Product {
   /** The selector's own label, where it differs from the page's. */
   nav?: { name?: string; category?: string; tag?: string };
   /**
-   * `demo` (the default): "Demo available" and "Request a demo".
-   * `coming-soon`: neither — the offering is not ready to demonstrate; it
-   * invites a conversation ("Talk to our team") and carries no demo CTA.
+   * Absent: a client project — "Discuss a similar project" and its own
+   * closing section. `coming-soon`: an upcoming offering of nuLyft's own —
+   * "Talk to our team", its announcement, and no project closing.
    */
-  availability?: "demo" | "coming-soon";
+  availability?: "coming-soon";
   headline: string;
   intro: string[];
-  /** A status chip in the intro: beside "Demo available", or alone. */
+  /** A status chip beside the category ("In validation", "Coming soon"). */
   status?: string;
   secondary?: { label: string; target: string };
   blocks: Block[];
+  /** A client project's own closing section. */
+  closing?: { title: string; body: string };
   seo: { title: string; description: string };
 }
 
@@ -120,87 +215,128 @@ export const products: Product[] = [
   {
     slug: "cortex",
     name: "Cortex",
-    category: "AI recruitment intelligence",
-    headline: "Intelligent recruitment. Powered by AI.",
+    category: "AI recruitment platform",
+    headline: "Bringing intelligence and structure to the recruitment process.",
     intro: [
-      "Cortex is an AI-powered recruitment management platform designed to simplify staffing operations. It connects job requirements, candidate discovery, resume analysis, screening, interview management, and candidate deployment within one unified platform.",
-      "By combining AI-driven candidate intelligence with structured recruitment workflows, Cortex helps recruitment teams identify relevant talent and manage hiring operations more effectively.",
+      "For a staffing business managing recruitment requirements across multiple client organisations, we designed and developed an AI-enabled platform that connects job requirements, candidate discovery, resume evaluation, and candidate deployment in one structured workflow.",
+      "The platform brings recruitment operations together while using AI to help recruiters understand candidate profiles, evaluate relevant skills, and make more informed screening decisions.",
     ],
-    secondary: { label: "Explore AI capabilities", target: "cortex-ai" },
+    secondary: { label: "See the AI capabilities", target: "cortex-ai" },
     blocks: [
       {
-        kind: "challenge",
-        label: "The challenge",
-        body: [
-          "Staffing companies manage multiple hiring requirements across different client organizations. Recruiters source candidates, review resumes, evaluate qualifications, coordinate interviews, and manage deployments.",
-          "Handling these activities across disconnected tools and processes can make recruitment operations difficult to organize and track.",
-        ],
+        kind: "screen",
+        shot: {
+          src: cortexRanked,
+          alt: "Ranked candidates for a Senior Backend Engineer requirement: the skills drawn from the job description, a count of strong, moderate and weak fits, and each candidate's vector, AI and final scores with matched and missed skills",
+          caption: "A job requirement's skills, matched against candidate profiles and ranked with AI-assisted scores.",
+        },
+        note: "Platform screens, shown with sample data.",
       },
       {
-        kind: "gallery",
-        label: "Product interface",
+        kind: "story",
+        layout: "split",
+        title: "The recruitment process needed a connected workflow",
+        body: [
+          "Recruitment teams handle several activities simultaneously. They receive job descriptions, understand technical and domain requirements, source candidates, review resumes, evaluate qualifications, coordinate interviews, and manage candidate deployment.",
+          "When these activities are disconnected, maintaining context across requirements and candidate profiles becomes difficult.",
+        ],
+        emphasis:
+          "We approached this by bringing the recruitment lifecycle into a unified platform, with AI supporting the stages where understanding and evaluating candidate information matters most.",
+      },
+      {
+        kind: "features",
+        title: "One requirement. A clearer candidate evaluation process.",
+        intro: [
+          "The platform converts incoming job requirements into structured information that recruiters can use throughout the recruitment process.",
+        ],
+        items: [
+          { title: "Understand job requirements", body: "Analyse job descriptions and extract relevant skills and qualifications." },
+          { title: "Organise candidate information", body: "Parse resumes and structure candidate profile details." },
+          { title: "Build candidate context", body: "Generate profile summaries to make relevant experience and expertise easier to review." },
+          { title: "Evaluate candidate fit", body: "Use AI-assisted candidate scoring against the requirements." },
+          { title: "Manage recruitment operations", body: "Connect candidate screening, evaluation, interviews, and deployment within the platform." },
+        ],
         frame: "browser",
         shots: [
           {
-            src: cortexRanked,
-            alt: "Ranked candidates for a job description, each with vector, AI and final scores and their matched and missed skills",
-            caption: "Candidates ranked against a job description, with matched and missed skills.",
-          },
-          {
-            src: cortexDashboard,
-            alt: "Recruitment dashboard with profiles shared, submissions, open requirements and a hiring pipeline chart",
-            caption: "Recruitment activity and the hiring pipeline at a glance.",
-          },
-          {
             src: cortexPipeline,
-            alt: "The hiring pipeline for one requirement",
-            caption: "Each requirement's candidates, stage by stage.",
+            alt: "A UI-UX Designer requirement with its hiring pipeline by stage, requirement details, and a candidate list with a role-fit check for each candidate",
+            caption: "A requirement's hiring pipeline, with a role-fit check for every candidate.",
+          },
+          {
+            src: cortexCandidates,
+            alt: "The candidates list with totals for candidates in the pipeline, yet to join and joined, filterable by recruitment stage",
+            caption: "Candidate profiles and their recruitment stages, in one place.",
           },
         ],
-        note: "Product design screens, shown with sample data.",
       },
       {
-        kind: "capabilities",
-        label: "Core capabilities",
-        items: [
-          { title: "Job requirement management", body: "Manage client job requirements and organize recruitment activities around individual hiring needs." },
-          { title: "AI resume parsing", body: "Extract and organize relevant candidate information from resumes to simplify profile review.", ai: true },
-          { title: "Intelligent job description analysis", body: "Analyze job descriptions and identify the skills, qualifications, and expertise required for a particular role.", ai: true },
-          { title: "AI candidate scoring", body: "Evaluate candidate profiles against job requirements and generate match scores to help recruiters prioritize relevant candidates.", ai: true },
-          { title: "Custom AI skills (Cortex Brains)", body: "Create specialized AI skill definitions based on specific technologies, roles, and domain knowledge. Recruiters can upload these skills to Cortex and use them alongside job descriptions to identify candidates with matching expertise.", ai: true },
-          { title: "Candidate profile summarization", body: "Generate concise candidate summaries to help recruiters understand relevant experience and qualifications.", ai: true },
-          { title: "Recruitment pipeline management", body: "Manage candidate screening, interview stages, recruitment progress, and deployment to client companies." },
-        ],
-      },
-      {
-        kind: "spotlight",
+        kind: "skills",
         id: "cortex-ai",
-        label: "AI innovation spotlight",
-        title: "From job descriptions to intelligent candidate discovery.",
+        title: "Beyond standard skill matching",
+        lead: "Giving recruiters control over what the AI looks for.",
         body: [
-          "Cortex brings together job description analysis and customizable AI skills to create a more targeted candidate discovery process.",
-          "Recruiters can define specialized skills based on their knowledge of a particular role or technology. Cortex uses these skill definitions alongside job requirements to evaluate candidate profiles and surface high-scoring matches.",
+          "Different recruitment requirements demand different kinds of expertise. A standard skill list may not always capture specialised application knowledge, technical tools, or domain-specific experience.",
+          "We implemented a custom AI Skills capability that allows recruiters to define additional skills based on the expertise they need to identify.",
         ],
-        flow: {
-          label: "Illustrative workflow",
-          steps: ["Job description", "AI skill extraction", "Custom skill selection", "Candidate evaluation", "Match scores"],
+        diagram: {
+          requirement: {
+            title: "Job requirement",
+            note: "Skills extracted from the job description",
+            items: ["Python", "Django", "AWS", "Docker", "Kubernetes"],
+          },
+          custom: {
+            title: "Custom AI Skills",
+            note: "Defined by the recruiter",
+            items: ["Specialised application knowledge", "Technical tools", "Domain-specific experience"],
+          },
+          result: {
+            title: "AI-assisted evaluation",
+            body: "Candidate profiles assessed against both sets of criteria",
+          },
+          caption: "Illustrative, using the sample requirement shown above.",
         },
-        note: "High-scoring matches, including 90%+ results, can help recruiters prioritize candidates for further review. Scores are indicators of matching criteria, not guarantees of candidate suitability.",
+        after: [
+          "These skills can be used alongside job requirements to help evaluate candidate profiles against more specific criteria.",
+          "This gives recruitment teams greater flexibility in how candidate expertise is assessed, rather than relying only on predefined skill categories.",
+        ],
       },
       {
-        kind: "value",
-        label: "Business value",
-        items: [
-          "More structured recruitment operations.",
-          "AI-assisted candidate identification.",
-          "Better visibility into candidate profiles and matching criteria.",
-          "Organized recruitment workflows from requirements to deployment.",
+        kind: "workflow",
+        title: "From job description to deployment",
+        label: "The recruitment workflow",
+        steps: [
+          "Job requirement",
+          "Skill extraction",
+          "Candidate discovery",
+          "Resume analysis",
+          "AI-assisted evaluation",
+          "Recruiter review",
+          "Candidate deployment",
+        ],
+        ai: [1, 3, 4],
+        body: [
+          "Each stage contributes to a more structured recruitment process, with candidate information and evaluation context available within the same platform.",
+        ],
+      },
+      {
+        kind: "story",
+        layout: "statement",
+        title: "What this enables",
+        body: [
+          "Recruiters get a unified view of job requirements and candidate information, with AI-assisted tools supporting resume analysis, skill matching, and evaluation.",
+          "The result is a platform built around the actual recruitment workflow, giving teams a more organised way to manage candidate discovery and hiring operations.",
         ],
       },
     ],
+    closing: {
+      title: "Building a smarter recruitment platform?",
+      body: "We design and engineer recruitment solutions that connect complex hiring workflows with practical AI capabilities.",
+    },
     seo: {
-      title: "Cortex | AI Recruitment Intelligence Platform | nuLyft",
-      description: "AI-assisted recruitment management with intelligent candidate matching, resume parsing, candidate scoring, and customizable AI skills.",
+      title: "Cortex | AI Recruitment Platform | nuLyft",
+      description:
+        "An AI-enabled recruitment platform nuLyft designed and engineered for a staffing business: job description analysis, resume parsing, AI-assisted candidate evaluation and custom AI Skills.",
     },
   },
 
@@ -208,84 +344,104 @@ export const products: Product[] = [
   {
     slug: "fleet-management",
     name: "Fleet Management",
-    category: "GPS tracking & telematics",
-    headline: "Connected vehicles. Smarter fleet visibility.",
+    category: "Fleet management & telematics",
+    headline: "Turning connected vehicle data into operational visibility.",
     intro: [
-      "Fleet Management is a GPS-enabled vehicle tracking and management platform designed for car rental businesses and fleet operators.",
-      "By connecting vehicle-mounted telematics devices with a centralized application, the platform brings live vehicle information, tracking data, and event monitoring into one unified experience.",
-      "It helps fleet operators monitor their vehicles and access important vehicle-related information through a modern management interface.",
+      "For a fleet and vehicle operations business, we designed and developed a fleet management platform that brings GPS and telematics data into one central interface.",
+      "By integrating with connected vehicle devices, the platform enables operators to monitor vehicle locations, review operational status, and track events using the information reported by their installed hardware.",
     ],
-    status: "Under testing",
-    secondary: { label: "Explore platform capabilities", target: "fleet-management-capabilities" },
+    status: "In validation",
+    secondary: { label: "See how it connects", target: "fleet-system" },
     blocks: [
       {
-        kind: "challenge",
-        label: "The challenge",
+        kind: "story",
+        layout: "stack",
+        title: "A vehicle is more than a location on a map",
         body: [
-          "Fleet operators need continuous visibility into their vehicles and the information generated by connected tracking devices.",
-          "Accessing vehicle locations, monitoring vehicle activity, and reviewing telematics data can become difficult when information is fragmented or presented through outdated interfaces.",
-          "The objective is to bring this information together through a clear and intuitive fleet management experience.",
+          "Fleet operators need to understand what is happening across their vehicles, not simply where each vehicle is located.",
+          "Location, ignition status, speed, GPS coordinates, and device-supported events all contribute to understanding vehicle activity.",
+        ],
+        emphasis:
+          "We built the platform around this information, connecting telematics data with a central interface where fleet administrators can monitor their vehicles and review incoming events.",
+      },
+      {
+        kind: "system",
+        id: "fleet-system",
+        title: "Connecting vehicles, devices, and operations",
+        body: [
+          "The solution brings together the vehicle, its installed telematics device, incoming data, and the fleet monitoring interface.",
+        ],
+        parts: [
+          {
+            icon: "vehicle",
+            title: "Vehicle connectivity",
+            body: "Vehicles are equipped with GPS and telematics hardware that reports supported information to the platform.",
+          },
+          {
+            icon: "device",
+            title: "Telematics integration",
+            body: "The platform integrates with supported devices, including Teltonika hardware, to receive vehicle-related data.",
+            tag: "Teltonika supported",
+          },
+          {
+            icon: "platform",
+            title: "Centralised monitoring",
+            body: "Incoming information is organised into a fleet interface, giving operators visibility into connected vehicles and their reported status.",
+          },
         ],
       },
       {
-        kind: "spotlight",
-        label: "Technology spotlight",
-        title: "From connected devices to centralized fleet intelligence.",
-        body: [
-          "Fleet Management connects physical vehicles, GPS hardware, telematics data, and a centralized digital application.",
-        ],
-        flow: {
-          label: "Data flow",
-          steps: ["Connected vehicles", "GPS / telematics devices", "Vehicle data", "Fleet Management platform"],
-          icons: ["vehicle", "device", "data", "platform"],
-        },
-        list: {
-          label: "Available information can include",
-          items: [
-            "Live vehicle location",
-            "Latitude and longitude",
-            "Ignition status",
-            "Speed",
-            "Device-supported telemetry",
-            "Configured vehicle events",
-          ],
-        },
-      },
-      {
-        kind: "capabilities",
-        id: "fleet-management-capabilities",
-        label: "Core capabilities",
+        kind: "signals",
+        title: "From device signals to fleet visibility",
+        body: ["The platform brings several types of vehicle information into one place."],
         items: [
-          { title: "Live GPS vehicle tracking", body: "View vehicle locations and geographic coordinates through connected tracking devices." },
-          { title: "Real-time vehicle monitoring", body: "Access available vehicle information, including ignition status, speed, GPS coordinates, and other supported telemetry." },
-          { title: "Telematics device integration", body: "Connect supported GPS tracking hardware, including Teltonika devices, to retrieve vehicle-related information." },
-          { title: "Configurable event monitoring", body: "Allow administrators to configure event conditions and monitor when supported vehicle events occur." },
-          { title: "Centralized fleet visibility", body: "Bring connected vehicle information together within a unified interface for easier fleet monitoring and management." },
+          { icon: "location", title: "Live vehicle location", body: "View the location of connected vehicles." },
+          { icon: "ignition", title: "Ignition status", body: "Monitor the ignition information reported by the device." },
+          { icon: "speed", title: "Speed monitoring", body: "Review vehicle speed data." },
+          { icon: "coordinates", title: "GPS coordinates", body: "Access latitude and longitude information." },
+          { icon: "events", title: "Event monitoring", body: "Allow administrators to configure events and view the events reported by connected vehicles." },
         ],
+        note: "The available information depends on the capabilities and configuration of each connected telematics device.",
       },
       {
-        kind: "status",
-        label: "Product development status",
-        status: "Under testing",
+        kind: "story",
+        layout: "split",
+        title: "Designed around real device data",
         body: [
-          "Product design and development are complete. The application is undergoing final functional testing and validation of data fetching and display from connected telematics devices.",
-          "Demonstrations are available.",
+          "A fleet monitoring platform is only as useful as the information it receives from connected hardware.",
+          "Our implementation focuses on connecting device data with the application interface, so the information displayed reflects what the installed telematics devices actually support.",
         ],
+        emphasis:
+          "This creates a foundation for fleet operators to monitor connected vehicles through a centralised digital platform.",
       },
       {
-        kind: "value",
-        label: "Business value",
-        items: [
-          "Centralized visibility into fleet operations.",
-          "Live access to available vehicle information.",
-          "Connected telematics infrastructure.",
-          "A more intuitive vehicle monitoring experience.",
+        kind: "workflow",
+        title: "From connected vehicles to informed operations",
+        label: "The system workflow",
+        steps: [
+          "Vehicle",
+          "Telematics device",
+          "Incoming GPS & vehicle data",
+          "Fleet management platform",
+          "Vehicle monitoring & event review",
         ],
+        icons: ["vehicle", "device", "data", "platform", "review"],
+        body: [],
+        status: {
+          title: "Current development status",
+          chip: "In validation",
+          body: "The platform has been designed and developed, with device integration and telemetry behaviour undergoing validation.",
+        },
       },
     ],
+    closing: {
+      title: "Building a connected fleet management solution?",
+      body: "We help businesses turn device connectivity and operational data into practical digital platforms.",
+    },
     seo: {
-      title: "Fleet Management | GPS Tracking & Telematics | nuLyft",
-      description: "Fleet management platform featuring GPS tracking, telematics integration, live vehicle monitoring, and event management.",
+      title: "Fleet Management | Fleet & Telematics Platform | nuLyft",
+      description:
+        "A fleet management platform nuLyft designed and engineered for a fleet operations business: GPS and telematics integration, including Teltonika devices, live vehicle monitoring and event review.",
     },
   },
 
@@ -294,121 +450,159 @@ export const products: Product[] = [
     slug: "nxtdealer",
     name: "NxtDealer",
     category: "AI-powered dealer commerce",
-    headline: "Manage inventory. Create with AI. Discover new opportunities.",
+    headline: "Connecting vehicle inventory with smarter dealer opportunities.",
     intro: [
-      "NxtDealer is an AI-powered two-wheeler dealer platform that brings vehicle inventory management, promotional content creation, and dealer-to-dealer trading into one connected mobile experience.",
-      "From organizing vehicle stock and generating promotional content to discovering available inventory across the dealer network, NxtDealer helps dealers manage more of their vehicle business through a single platform.",
+      "For a two-wheeler dealer business, we designed and developed a digital platform that brings inventory management, AI-powered promotional content, and dealer-to-dealer discovery into one connected experience.",
+      "The platform helps dealers manage their vehicle stock, promote available inventory, discover potential sourcing opportunities, and connect directly with other dealers.",
     ],
-    secondary: { label: "Explore AI capabilities", target: "nxtdealer-ai" },
+    secondary: { label: "See the AI capabilities", target: "nxtdealer-ai" },
     blocks: [
       {
-        kind: "challenge",
-        label: "The challenge",
+        kind: "story",
+        layout: "split",
+        title: "Dealer operations need more than inventory management",
         body: [
-          "Two-wheeler dealers need to manage inventory, promote available vehicles, discover additional stock, and connect with other dealers.",
-          "These activities often happen across different tools and disconnected business relationships.",
-          "A dealer may have demand for a particular vehicle but limited stock, while another dealer may have available inventory without enough local demand.",
-          "NxtDealer connects these everyday dealership activities through a shared dealer ecosystem.",
+          "Managing a vehicle inventory is only one part of running a dealership.",
+          "Dealers also need to present their available stock, create promotional content, identify vehicles that customers are looking for, and find other dealers who may have the inventory they need.",
         ],
+        emphasis:
+          "We developed NxtDealer to connect these activities, making inventory more visible and dealer-to-dealer discovery part of the same digital experience.",
       },
       {
-        kind: "gallery",
-        label: "Product interface",
+        kind: "features",
+        title: "Making every vehicle easier to manage and promote",
+        lead: "A structured inventory experience",
+        intro: ["Dealers can add and manage vehicle records with details such as:"],
+        chips: [
+          "Brand, model, and variant",
+          "Kilometres and ownership information",
+          "Vehicle photographs",
+          "Inventory availability",
+        ],
+        after: [
+          "The platform provides a structured way to maintain vehicle information and make available stock discoverable.",
+        ],
         frame: "phone",
+        reverse: true,
         shots: [
           {
             src: dealerStock,
-            alt: "Stock and reels screen listing vehicles with stock metrics, mark-as-sold, generate-ad and marketplace-visibility controls",
-            caption: "Vehicle stock, with an ad a tap away.",
+            alt: "The stock and reels screen: stock metrics, then each vehicle with mark-as-sold, generate-ad and marketplace-visibility controls",
+            caption: "Vehicle stock, with marketplace visibility for each vehicle.",
           },
+          {
+            src: dealerBrand,
+            alt: "Adding a vehicle: the pick-a-brand step, with the details chosen so far shown as chips",
+            caption: "Adding a vehicle, one detail at a time.",
+          },
+        ],
+      },
+      {
+        kind: "promo",
+        id: "nxtdealer-ai",
+        title: "Turning vehicle photos into promotional content",
+        lead: "AI-powered content creation for dealers.",
+        body: [
+          "Creating promotional material for every available vehicle can take time and effort.",
+          "We integrated AI-assisted content generation that allows dealers to create promotional posts and reels directly from vehicle photographs.",
+        ],
+        stepsIntro: "The workflow includes:",
+        steps: [
+          "Select a vehicle from the inventory.",
+          "Choose whether to create a post or reel.",
+          "Select a visual template.",
+          "Customise available music and voice options.",
+          "Generate and preview the content.",
+          "Refine and share the final promotion.",
+        ],
+        after: ["This makes promotional content creation part of the dealer's inventory workflow."],
+        shots: [
           {
             src: dealerTemplates,
-            alt: "Choose template screen showing promotional templates for a selected motorcycle",
-            caption: "Templates for AI-generated posts and reels.",
+            alt: "The choose-template screen for a selected motorcycle, with Classic and Cinematic templates and an option to continue without a template",
+            caption: "Choosing a template for the selected vehicle.",
           },
           {
-            src: dealerMarketplace,
-            alt: "Marketplace screen of vehicles listed by other dealers, each with WhatsApp and contact buttons",
-            caption: "The dealer marketplace, with direct contact.",
+            src: dealerReel,
+            alt: "A generated reel in the Classic template, previewed above the vehicle's price and details",
+            caption: "The generated reel, previewed with the vehicle's details.",
           },
         ],
-        note: "Product design screens, shown with sample data.",
       },
       {
-        kind: "capabilities",
-        label: "Core capabilities",
-        items: [
-          { title: "Vehicle inventory management", body: "Add, organize, and manage vehicle stock with detailed specifications and photographs." },
-          { title: "AI-powered promotional content", body: "Transform vehicle photos into promotional posts and reels using available formats, templates, music, and voice customization.", ai: true },
-          { title: "Dealer-to-dealer marketplace", body: "Publish selected inventory and make vehicles discoverable to other dealers looking for matching stock." },
-          { title: "AI-powered inventory recommendations", body: "Identify potential inventory opportunities between dealers by analyzing vehicle demand, sales patterns, and stock availability.", ai: true },
-          { title: "Direct dealer connections", body: "Discover available vehicles and contact other dealers directly through WhatsApp or phone." },
-        ],
-      },
-      {
-        kind: "spotlight",
-        id: "nxtdealer-ai",
-        label: "AI innovation spotlight",
-        title: "Turning dealer networks into intelligent trading opportunities.",
+        kind: "match",
+        title: "Connecting dealer inventory with market opportunities",
+        lead: "AI-assisted inventory recommendations.",
         body: [
-          "NxtDealer goes beyond traditional inventory management and vehicle listings.",
-          "Its AI recommendation capability identifies potential connections between dealers based on their inventory and sales patterns.",
+          "A dealer may have strong demand for a particular vehicle model but limited stock. Somewhere else in the dealer network, another dealer may have that vehicle available.",
+          "We developed an AI-assisted recommendation capability that considers dealer sales activity and available inventory to identify potential sourcing opportunities.",
         ],
-        example: {
-          label: "Example workflow",
-          parties: [
-            { place: "Visakhapatnam", text: "Regularly sells Suzuki Access 125 scooters and has limited stock available." },
-            { place: "Hyderabad", text: "Has more Access 125 vehicles in inventory but fewer local customers looking for them." },
-          ],
-          outcome: "NxtDealer identifies this potential relationship and recommends the Hyderabad dealer as a possible inventory source for the Visakhapatnam dealer.",
-        },
-        flow: {
-          label: "The process",
-          steps: ["Dealer sales patterns", "Inventory analysis", "AI recommendation", "Dealer connection", "Potential stock opportunity"],
-        },
-        after: ["This helps dealers discover opportunities beyond their existing inventory and local network."],
-        note: "Recommendations point to potential opportunities; dealers decide whether to connect.",
+        dealers: [
+          {
+            name: "Dealer A",
+            rows: [
+              { label: "Sales activity", value: "Strong demand for a model" },
+              { label: "Available stock", value: "Limited" },
+            ],
+          },
+          {
+            name: "Dealer B",
+            rows: [{ label: "Available stock", value: "The same model, available" }],
+          },
+        ],
+        link: "AI recommendation",
+        outcome: "A possible match, and a recommended connection between the two dealers.",
+        after: [
+          "For example, when one dealer shows demand for a particular model while another has available stock, the platform can identify a possible match and recommend a connection between the two.",
+          "Instead of treating every dealership as an isolated inventory source, the platform helps surface opportunities across the dealer network.",
+        ],
       },
       {
-        kind: "spotlight",
-        label: "AI content creation",
-        title: "From vehicle photos to promotional content, powered by AI.",
+        kind: "journey",
+        title: "From inventory to a dealer connection",
+        label: "A connected dealer journey",
+        steps: [
+          "Add vehicle inventory",
+          "Create AI promotional content",
+          "Discover dealer inventory",
+          "Receive potential AI recommendations",
+          "Connect directly with dealers",
+        ],
+        ai: [1, 3],
         body: [
-          "Dealers can select a vehicle from their inventory and transform its photographs into promotional content.",
+          "The marketplace also enables dealers to discover relevant vehicles and contact other dealers through WhatsApp or phone.",
         ],
-        steps: {
-          label: "The workflow includes",
-          items: [
-            "Select a vehicle.",
-            "Choose a promotional format, such as a post or reel.",
-            "Select a suitable template.",
-            "Customize music and voice options.",
-            "Generate, preview, and refine the content before sharing.",
-          ],
+        shot: {
+          src: dealerMarketplace,
+          alt: "The dealer marketplace: vehicles listed by other dealers, each with WhatsApp and contact buttons",
+          caption: "The dealer marketplace, with WhatsApp and contact on every listing.",
         },
       },
       {
-        kind: "value",
-        label: "Business value",
-        items: [
-          "Organized vehicle inventory.",
-          "Easier promotional content creation.",
-          "Greater inventory visibility across the dealer network.",
-          "AI-assisted stock sourcing opportunities.",
-          "Direct connections between dealers.",
+        kind: "story",
+        layout: "statement",
+        title: "Bringing dealer operations into one experience",
+        body: [
+          "NxtDealer combines inventory management, promotional content creation, and dealer discovery within a single platform.",
+          "It connects the operational side of managing stock with the promotional and sourcing activities that help dealers work across a wider network.",
         ],
       },
     ],
+    closing: {
+      title: "Building a digital platform for your dealer network?",
+      body: "We design and engineer business platforms that connect inventory, intelligent automation, and digital commerce workflows.",
+    },
     seo: {
       title: "NxtDealer | AI-Powered Dealer Commerce Platform | nuLyft",
-      description: "A two-wheeler dealer platform for inventory management, AI-powered promotional content, marketplace discovery, and inventory recommendations.",
+      description:
+        "A two-wheeler dealer platform nuLyft designed and engineered: inventory management, AI-generated promotional posts and reels, a dealer marketplace and AI-assisted inventory recommendations.",
     },
   },
 
   /* --- 04 AI & Workflow Automation (coming soon) --------------------------
      Content is not final: this is the announcement, from the brief alone.
      When the offering is ready, replace the blocks with its story and drop
-     `availability` so it carries the demo CTA like the others. */
+     `availability` so it reads like the others. */
   {
     slug: "ai-workflow-automation",
     name: "AI & Workflow Automation",
@@ -449,7 +643,7 @@ export const products: Product[] = [
   },
 ];
 
-/** The product `/work` (and work.nulyfttech.com/) opens on. */
+/** The project `/work` (and work.nulyfttech.com/) opens on. */
 export const defaultProduct = products[0];
 
 export const productNumber = (i: number) => String(i + 1).padStart(2, "0");
@@ -460,7 +654,22 @@ export const productPath = (slug: string) => `/work/${slug}`;
 /** The published address — every showcase page's canonical. */
 export const productCanonical = (slug: string) => `${WORK_ORIGIN}/${slug}`;
 
-/** "Request a demo" and "Talk to our team" both go to the site's enquiry
-    form, naming the product. */
+/** "Discuss a similar project" and "Talk to our team" both go to the site's
+    enquiry form, naming the project. */
 export const enquiryHref = (p: Product) =>
   `/contact?product=${encodeURIComponent(p.name)}#contact-form`;
+
+/** Selected Work's own copy: the selector's introduction and note, and the
+    shared closing section under the client projects. */
+export const selectedWork = {
+  title: "Selected Work",
+  intro:
+    "We work with businesses to design and engineer digital platforms that solve real operational challenges. From AI-enabled recruitment systems to connected fleet operations and intelligent dealer platforms, our work brings together product thinking, engineering, and practical AI.",
+  note: "Client names and confidential details are withheld. AI & Workflow Automation is an upcoming offering of our own.",
+  closing: {
+    title: "Have a business challenge worth solving?",
+    body: "Whether you are building a new digital product, modernising an existing platform, or exploring practical AI integration, we work with businesses to turn complex requirements into useful digital solutions.",
+    button: "Start a conversation",
+    href: "/contact#contact-form",
+  },
+};

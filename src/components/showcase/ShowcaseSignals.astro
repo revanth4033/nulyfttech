@@ -1,0 +1,117 @@
+---
+import type { Block } from "../../data/products";
+import { glyphs } from "./glyphs";
+
+/**
+ * Fleet Management: the information the connected devices report, set as a
+ * readout — one row per signal, glyph, name and what the operator does with
+ * it — and the note that what is available depends on each device. Names and
+ * descriptions only: no sample readings, since none come from the project.
+ */
+type Signals = Extract<Block, { kind: "signals" }>;
+interface Props {
+  block: Signals;
+}
+
+const { block: b } = Astro.props;
+---
+
+<section class="pp__block pp__card sig" id={b.id} data-sc-block data-animate>
+  <div class="sig__head">
+    <h2 class="pp__title">{b.title}</h2>
+    {b.lead && <p class="pp__subtitle">{b.lead}</p>}
+    <div class="pp__body sig__body">
+      {b.body.map((para) => <p class="pp__p">{para}</p>)}
+    </div>
+  </div>
+
+  <ul class="sig__list">
+    {b.items.map((item) => (
+      <li class="sig__row">
+        <span class="sig__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={glyphs[item.icon]} />
+        </span>
+        <h3 class="sig__name">{item.title}</h3>
+        <p class="sig__text">{item.body}</p>
+      </li>
+    ))}
+  </ul>
+
+  <p class="pp__note sig__note">{b.note}</p>
+</section>
+
+<style>
+  .sig__body {
+    margin-top: 12px;
+  }
+
+  .sig__list {
+    margin-top: 28px;
+    border-top: 1px solid var(--c-perk-border);
+  }
+
+  .sig__row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 220px) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--c-perk-border);
+  }
+
+  .sig__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--c-accent);
+    background: var(--c-eyebrow-bg);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .sig__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-body);
+    line-height: 24px;
+    color: var(--c-heading);
+  }
+
+  .sig__text {
+    font-size: var(--fs-sm);
+    line-height: 22px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  .sig__note {
+    margin-top: 20px;
+    padding-left: 12px;
+    border-left: 2px solid var(--c-eyebrow-border);
+  }
+
+  /* Name over description beside the glyph once the three columns crowd. */
+  @media (max-width: 700px) {
+    .sig__row {
+      grid-template-columns: 44px minmax(0, 1fr);
+      grid-template-areas:
+        "icon name"
+        "icon text";
+      gap: 2px 16px;
+      align-items: start;
+    }
+
+    .sig__icon {
+      grid-area: icon;
+    }
+
+    .sig__name {
+      grid-area: name;
+    }
+
+    .sig__text {
+      grid-area: text;
+    }
+  }
+</style>

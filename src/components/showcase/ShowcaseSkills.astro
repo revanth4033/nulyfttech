@@ -1,0 +1,232 @@
+---
+import type { Block } from "../../data/products";
+import { sparkle } from "./glyphs";
+
+/**
+ * Cortex's signature section: the skills drawn from a job requirement and
+ * the recruiter's own custom AI Skills, joined into one AI-assisted
+ * evaluation. A diagram of the idea, not a screen — the platform's skills
+ * screen is not among the design assets, so nothing here imitates one. The
+ * requirement's skills are the sample "Senior Backend Engineer" ones the
+ * ranked-candidates screen above shows, and the caption says so.
+ *
+ * The two inputs merge through a bracket drawn in CSS; on a phone they stack
+ * and a single line runs down to the result.
+ */
+type Skills = Extract<Block, { kind: "skills" }>;
+interface Props {
+  block: Skills;
+}
+
+const { block: b } = Astro.props;
+const d = b.diagram;
+---
+
+<section class="pp__block pp__band skills" id={b.id} data-sc-block data-animate>
+  <h2 class="pp__title">{b.title}</h2>
+  {b.lead && <p class="pp__subtitle">{b.lead}</p>}
+  <div class="pp__body skills__body">
+    {b.body.map((para) => <p class="pp__p">{para}</p>)}
+  </div>
+
+  <figure class="skills__fig">
+    <div class="skills__inputs">
+      <div class="skills__src">
+        <p class="skills__src-title">{d.requirement.title}</p>
+        <p class="skills__src-note">{d.requirement.note}</p>
+        <ul class="skills__chips">
+          {d.requirement.items.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+      <div class="skills__src skills__src--custom">
+        <p class="skills__src-title">{d.custom.title}</p>
+        <p class="skills__src-note">{d.custom.note}</p>
+        <ul class="skills__chips">
+          {d.custom.items.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="skills__merge" aria-hidden="true"></div>
+
+    <div class="skills__result">
+      <p class="skills__result-title">
+        <svg viewBox="0 0 10 10" width="14" height="14" aria-hidden="true" set:html={sparkle} />
+        {d.result.title}
+      </p>
+      <p class="skills__result-body">{d.result.body}</p>
+    </div>
+
+    <figcaption class="pp__note skills__caption">{d.caption}</figcaption>
+  </figure>
+
+  <div class="pp__body skills__after">
+    {b.after.map((para) => <p class="pp__p">{para}</p>)}
+  </div>
+</section>
+
+<style>
+  .skills__body {
+    margin-top: 20px;
+  }
+
+  .skills__fig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 36px;
+  }
+
+  .skills__inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-self: stretch;
+  }
+
+  .skills__src {
+    padding: 22px 24px;
+    border-radius: 12px;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  /* The recruiter's own criteria carry the accent ring. */
+  .skills__src--custom {
+    box-shadow:
+      inset 0 0 0 1.5px var(--c-accent),
+      0 12px 28px -18px rgba(131, 77, 251, 0.5);
+  }
+
+  .skills__src-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 26px;
+    color: var(--c-heading);
+  }
+
+  .skills__src-note {
+    font-size: var(--fs-xs);
+    line-height: 18px;
+    color: var(--c-muted);
+  }
+
+  .skills__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .skills__chips li {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--c-ink);
+    background: var(--c-bg-light);
+    box-shadow: inset 0 0 0 1px var(--c-perk-border);
+  }
+
+  .skills__src--custom .skills__chips li {
+    /* Deeper brand purple for AA contrast on the tint (5.8:1, not 4.18:1). */
+    color: #6624fa;
+    background: var(--c-eyebrow-bg);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  /* Two lines down from the inputs' centres, joined, then one to the result. */
+  .skills__merge {
+    position: relative;
+    align-self: stretch;
+    height: 48px;
+  }
+
+  .skills__merge::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(25% - 5px);
+    right: calc(25% - 5px);
+    height: 24px;
+    border: 2px solid var(--c-eyebrow-border);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+  }
+
+  .skills__merge::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    background: var(--c-accent);
+  }
+
+  .skills__result {
+    max-width: 420px;
+    padding: 18px 28px;
+    border-radius: 14px;
+    text-align: center;
+    color: var(--c-surface);
+    background: var(--c-accent);
+    box-shadow: 0 16px 32px -16px rgba(131, 77, 251, 0.8);
+  }
+
+  .skills__result-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .skills__result-body {
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    line-height: 20px;
+    /* Full white: 0.86 white on the accent was 3.93:1, under AA. */
+    color: var(--c-surface);
+  }
+
+  .skills__caption {
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .skills__after {
+    margin-top: 32px;
+  }
+
+  @media (max-width: 700px) {
+    .skills__inputs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .skills__merge {
+      height: 32px;
+    }
+
+    .skills__merge::before {
+      display: none;
+    }
+
+    .skills__merge::after {
+      top: 0;
+    }
+
+    .skills__src {
+      padding: 18px 20px;
+    }
+
+    .skills__result {
+      padding: 16px 20px;
+    }
+  }
+</style>
