@@ -3,7 +3,7 @@
  *
  * - Switches the open project in place: the story, the selector's active
  *   state, the URL (pushState), the title, description and canonical, and
- *   whether the shared closing shows (`data-kind`). Back and forward restore
+ *   the open story's kind (`data-kind`). Back and forward restore
  *   the project the URL names. A modified click (new
  *   tab, etc.) is left to the browser — every selector link is a real route.
  * - Takes the reader back to the top of the story on a switch.
@@ -187,7 +187,7 @@ if (root) {
     next.hidden = false;
     current = slug;
     root.dataset.active = slug;
-    // Client project or upcoming offering: the shared closing follows it.
+    // Client project or upcoming offering: styles that differ follow it.
     root.dataset.kind = next.dataset.kind;
 
     root.querySelectorAll<HTMLAnchorElement>(".sc__item, .sc__chip").forEach((a) => {

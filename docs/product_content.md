@@ -12,10 +12,8 @@ Cortex, Fleet Management and NxtDealer are client projects: platforms nuLyft des
 * No demo offers. Each project's primary button opens the existing enquiry form.
 AI & Workflow Automation is an upcoming offering of nuLyft's own. Its Coming Soon page is unchanged by this revision (see section 04).
 
-SELECTED WORK INTRODUCTION
-Shown at the top of the project selector (desktop rail; above the content on tablet and phone).
-Heading: Selected Work
-Description: We work with businesses to design and engineer digital platforms that solve real operational challenges. From AI-enabled recruitment systems to connected fleet operations and intelligent dealer platforms, our work brings together product thinking, engineering, and practical AI.
+SELECTOR NOTE
+Shown under the project selector on desktop. (v2.1: the "Selected Work" heading and its introduction were removed from the selector by request.)
 Selector note: Client names and confidential details are withheld. AI & Workflow Automation is an upcoming offering of our own.
 
 01. CORTEX
@@ -188,11 +186,8 @@ Areas of focus: Custom AI integration; AI agents; RPA automation.
 Something intelligent is in the works.
 Primary CTA: Talk to our team
 
-SHARED CLOSING
-Shown under the three client projects; not under the Coming Soon page.
-Have a business challenge worth solving?
-Whether you are building a new digital product, modernising an existing platform, or exploring practical AI integration, we work with businesses to turn complex requirements into useful digital solutions.
-CTA: Start a conversation (opens the contact form)
+PAGE CLOSING
+The work page ends on the site's shared CTA card and footer, the same component and copy as the home page (v2.1, by request; it replaced the "Have a business challenge worth solving?" closing card). It shows on all four routes.
 
 CONTENT PRINCIPLES
 * Each project tells its own story. There is no fixed case-study template; the structure follows what the project is about and what genuine material exists for it.

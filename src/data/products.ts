@@ -701,17 +701,8 @@ export const productCanonical = (slug: string) => `${WORK_ORIGIN}/${slug}`;
 export const enquiryHref = (p: Product) =>
   `/contact?product=${encodeURIComponent(p.name)}#contact-form`;
 
-/** Selected Work's own copy: the selector's introduction and note, and the
-    shared closing section under the client projects. */
+/** Selected Work's own copy: the note under the selector. The page ends on
+    the site's shared CTA card and footer (`CtaFooter`). */
 export const selectedWork = {
-  title: "Selected Work",
-  intro:
-    "We work with businesses to design and engineer digital platforms that solve real operational challenges. From AI-enabled recruitment systems to connected fleet operations and intelligent dealer platforms, our work brings together product thinking, engineering, and practical AI.",
   note: "Client names and confidential details are withheld. AI & Workflow Automation is an upcoming offering of our own.",
-  closing: {
-    title: "Have a business challenge worth solving?",
-    body: "Whether you are building a new digital product, modernising an existing platform, or exploring practical AI integration, we work with businesses to turn complex requirements into useful digital solutions.",
-    button: "Start a conversation",
-    href: "/contact#contact-form",
-  },
 };

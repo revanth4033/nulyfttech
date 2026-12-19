@@ -2,7 +2,6 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Nav from "../Nav.astro";
 import CtaFooter from "../sections/CtaFooter.astro";
-import PillButton from "../ui/PillButton.astro";
 import ProductPanel from "./ProductPanel.astro";
 import {
   MAIN_ORIGIN,
@@ -25,9 +24,9 @@ import {
  * continuous project story. Below 1081 the selector becomes a switch above
  * the story.
  *
- * Under the client projects' stories sits the shared closing section; it is
- * hidden while the upcoming offering is open (`data-kind`, kept in step by
- * the script), whose page stays as it was.
+ * The page ends on the site's own CTA card and footer, the same
+ * `CtaFooter` the home page uses (by request; it replaced a closing card
+ * of the showcase's own).
  *
  * Every product's story is in the page and the selector links are real
  * routes, so without JS each one is an ordinary page load; with it,
@@ -59,9 +58,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
       {/* --- selector: desktop rail ------------------------------------- */}
       <aside class="sc__aside">
         <div class="sc__rail" data-sc-rail>
-          <p class="sc__rail-title">{selectedWork.title}</p>
-          <p class="sc__rail-body">{selectedWork.intro}</p>
-
           <nav class="sc__nav" aria-label="Projects">
             <ol>
               {items.map(({ p, num, href }) => (
@@ -91,10 +87,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
 
       {/* --- selector: tablet and phone --------------------------------- */}
       <div class="sc__top">
-        <div class="sc__top-head">
-          <p class="sc__rail-title">{selectedWork.title}</p>
-          <p class="sc__top-note">{selectedWork.intro}</p>
-        </div>
         <nav class="sc__switch" aria-label="Projects" data-sc-switch>
           <ol style={`--n:${items.length}`}>
             {items.map(({ p, num, href }) => (
@@ -126,24 +118,16 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
         ))}
       </div>
     </div>
-
-    {/* --- the shared closing, under the client projects --------------- */}
-    <div class="container sc__closing" data-section>
-      <div class="sc__closing-card" data-animate>
-        <h2 class="sc__closing-title">{selectedWork.closing.title}</h2>
-        <p class="sc__closing-body">{selectedWork.closing.body}</p>
-        <PillButton href={selectedWork.closing.href} arrow={20}>{selectedWork.closing.button}</PillButton>
-      </div>
-    </div>
   </section>
 
-  <CtaFooter cta={false} />
+  <CtaFooter />
 </BaseLayout>
 
 <script>
   import "../../scripts/reveal.ts";
   import "../../scripts/anchors.ts";
   import "../../scripts/showcase.ts";
+  import "../../scripts/cta-fan.ts";
 </script>
 
 <style>
@@ -179,25 +163,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
     top: auto;
   }
 
-  .sc__rail-title {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: var(--fs-lg);
-    line-height: 32px;
-    letter-spacing: -0.6px;
-    color: var(--c-heading);
-  }
-
-  .sc__rail-body {
-    margin-top: 6px;
-    font-size: var(--fs-sm);
-    line-height: 22px;
-    color: var(--c-muted);
-  }
-
-  .sc__nav {
-    margin-top: 28px;
-  }
 
   .sc__nav ol {
     display: flex;
@@ -310,49 +275,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
     color: var(--c-muted);
   }
 
-  /* --- the shared closing ------------------------------------------------- */
-
-  .sc__closing {
-    position: relative;
-    z-index: var(--z-content);
-    margin-top: calc(var(--section-y) * 1.5);
-  }
-
-  .sc[data-kind="upcoming"] .sc__closing {
-    display: none;
-  }
-
-  .sc__closing-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    padding: 64px 48px;
-    border-radius: 20px;
-    text-align: center;
-    background: var(--c-surface);
-    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
-  }
-
-  .sc__closing-title {
-    max-width: 720px;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: var(--fs-h2);
-    line-height: 1.2;
-    letter-spacing: var(--tr-h2);
-    color: var(--c-heading);
-  }
-
-  .sc__closing-body {
-    max-width: 720px;
-    margin-bottom: 12px;
-    font-size: var(--fs-body);
-    line-height: 26px;
-    letter-spacing: var(--tr-body);
-    color: var(--c-muted);
-  }
-
   /* --- tablet and phone selector ------------------------------------------- */
 
   .sc__top {
@@ -375,23 +297,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
       gap: 16px;
     }
 
-    .sc__top-head {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .sc__top-note {
-      font-size: var(--fs-sm);
-      line-height: 22px;
-      color: var(--c-muted);
-    }
-
-    .sc__top-head .sc__rail-title {
-      margin-top: 0;
-      font-size: 20px;
-      line-height: 28px;
-    }
 
     .sc__switch ol {
       display: grid;
@@ -471,20 +376,6 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
       line-height: 16px;
     }
 
-    .sc__closing-card {
-      padding: 40px 20px;
-      border-radius: 16px;
-    }
-
-    .sc__closing-title {
-      font-size: 26px;
-      letter-spacing: -0.8px;
-    }
-
-    .sc__closing-body {
-      font-size: 15px;
-      line-height: 24px;
-    }
 
     /* Four names across a phone are ~60px each; two rows of two read. */
     .sc__switch ol {
