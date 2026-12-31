@@ -10,7 +10,7 @@
   ],
   "rewrites": [
     {
-      "source": "/:product(cortex|fleet-management|nxtdealer|ai-workflow-automation)",
+      "source": "/:product(cortex|fleet-management|nxtdealer|skillwagon|ai-workflow-automation)",
       "has": [{ "type": "host", "value": "work.nulyfttech.com" }],
       "destination": "/work/:product"
     }

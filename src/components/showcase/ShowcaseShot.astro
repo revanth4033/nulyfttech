@@ -12,6 +12,12 @@ import type { Shot } from "../../data/products";
  *
  * The frame is a hairline and a soft neutral shadow, enough to lift a white
  * screen off the page ground; no coloured glow.
+ *
+ * A shot with `crop` shows only that region of its export (SkillWagon's
+ * placeholder sidebars, and the browser frame baked into its case-study
+ * exports): the frame takes the region's ratio and the image is sized and
+ * offset inside it, so nothing is re-exported. Everything without `crop`
+ * renders exactly as before.
  */
 interface Props {
   shot: Shot;
@@ -29,7 +35,32 @@ const img =
       ? { width: 880, widths: [880, 1760], sizes: "(max-width: 1080px) 92vw, 876px" }
       : { width: 520, widths: [520, 1040], sizes: "(max-width: 900px) 92vw, 520px" };
 
-const aspect = frame === "browser" ? shot.aspect ?? (size === "lead" ? "16 / 10" : "4 / 3") : undefined;
+const crop = shot.crop;
+const aspect =
+  frame === "browser"
+    ? crop
+      ? `${crop.w} / ${crop.h}`
+      : shot.aspect ?? (size === "lead" ? "16 / 10" : "4 / 3")
+    : undefined;
+
+/* A cropped image is drawn larger than its frame by the share it loses, so
+   it is requested larger by the same factor to stay sharp. */
+const scale = crop ? shot.src.width / crop.w : 1;
+const request = crop
+  ? {
+      width: Math.round(img.width * scale),
+      widths: img.widths.map((w) => Math.round(w * scale)),
+      // Only each entry's trailing length scales, never a media condition.
+      sizes: img.sizes
+        .split(",")
+        .map((part) => part.replace(/(\d+)(vw|px)\s*$/, (_, n, unit) => `${Math.round(Number(n) * scale)}${unit}`))
+        .join(","),
+    }
+  : img;
+const placed = crop
+  ? `width:${(shot.src.width / crop.w) * 100}%;height:${(shot.src.height / crop.h) * 100}%;` +
+    `left:${(-crop.x / crop.w) * 100}%;top:${(-crop.y / crop.h) * 100}%`
+  : undefined;
 ---
 
 <figure class:list={["shot", `shot--${frame}`, `shot--${size}`]}>
@@ -38,11 +69,14 @@ const aspect = frame === "browser" ? shot.aspect ?? (size === "lead" ? "16 / 10"
       <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
     )}
     {frame === "phone" && <span class="shot__island" aria-hidden="true"></span>}
-    <div class="shot__screen" style={aspect ? `aspect-ratio:${aspect}` : undefined}>
-      <Image src={shot.src} alt={shot.alt} {...img} loading="lazy" decoding="async" />
+    <div
+      class:list={["shot__screen", { "shot__screen--crop": crop }]}
+      style={aspect ? `aspect-ratio:${aspect}` : undefined}
+    >
+      <Image src={shot.src} alt={shot.alt} {...request} style={placed} loading="lazy" decoding="async" />
     </div>
   </div>
-  <figcaption class="shot__caption">{shot.caption}</figcaption>
+  {shot.caption && <figcaption class="shot__caption">{shot.caption}</figcaption>}
 </figure>
 
 <style>
@@ -64,6 +98,17 @@ const aspect = frame === "browser" ? shot.aspect ?? (size === "lead" ? "16 / 10"
     height: 100%;
     object-fit: cover;
     object-position: center top;
+  }
+
+  .shot__screen--crop {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shot__screen--crop img {
+    position: absolute;
+    max-width: none;
+    object-fit: fill;
   }
 
   .shot__caption {

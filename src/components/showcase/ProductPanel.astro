@@ -11,6 +11,8 @@ import ShowcaseSignals from "./ShowcaseSignals.astro";
 import ShowcasePromo from "./ShowcasePromo.astro";
 import ShowcaseMatch from "./ShowcaseMatch.astro";
 import ShowcaseJourney from "./ShowcaseJourney.astro";
+import ShowcaseOrigin from "./ShowcaseOrigin.astro";
+import ShowcasePath from "./ShowcasePath.astro";
 import {
   enquiryHref,
   productCanonical,
@@ -23,8 +25,10 @@ import {
  * this renders them in order: intro, then each block, then the project's own
  * closing section.
  *
- * The three client projects carry "Discuss a similar project". The
- * coming-soon offering carries "Talk to our team", its announcement, and no
+ * The three client projects carry "Discuss a similar project". nuLyft's own
+ * entries carry "Talk to our team": SkillWagon (`relationship: "internal"`),
+ * which otherwise reads like a project and adds a row of plain facts under
+ * its intro, and the coming-soon offering, with its announcement and no
  * closing section.
  *
  * Section headings, their second lines, body text and the surfaces are
@@ -51,7 +55,8 @@ interface Props {
 const { product: p, index, active } = Astro.props;
 const n = (i: number) => String(i + 1).padStart(2, "0");
 const comingSoon = p.availability === "coming-soon";
-const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
+const internal = p.relationship === "internal";
+const primary = comingSoon || internal ? "Talk to our team" : "Discuss a similar project";
 ---
 
 <article
@@ -78,6 +83,16 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     <div class="pp__intro-body">
       {p.intro.map((para) => <p>{para}</p>)}
     </div>
+    {p.facts && (
+      <dl class="pp__facts">
+        {p.facts.map((f) => (
+          <div class="pp__fact">
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
     <div class="pp__actions">
       <PillButton href={enquiryHref(p)} arrow={20}>{primary}</PillButton>
       {p.secondary && <PillButton href={`#${p.secondary.target}`} variant="outline">{p.secondary.label}</PillButton>}
@@ -117,6 +132,8 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     if (b.kind === "promo") return <ShowcasePromo block={b} />;
     if (b.kind === "match") return <ShowcaseMatch block={b} />;
     if (b.kind === "journey") return <ShowcaseJourney block={b} />;
+    if (b.kind === "origin") return <ShowcaseOrigin block={b} />;
+    if (b.kind === "path") return <ShowcasePath block={b} />;
 
     if (b.kind === "workflow") {
       return (
@@ -192,7 +209,8 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
         <p class="pp__p">{p.closing.body}</p>
       </div>
       <div class="pp__cta-actions">
-        <PillButton href={enquiryHref(p)} arrow={20}>Discuss a similar project</PillButton>
+        <PillButton href={enquiryHref(p)} arrow={20}>{primary}</PillButton>
+        {p.closing.link && <PillButton href={p.closing.link.href} variant="outline">{p.closing.link.label}</PillButton>}
       </div>
     </section>
   )}
@@ -324,6 +342,40 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
     line-height: 26px;
     letter-spacing: var(--tr-body);
     color: var(--c-muted);
+  }
+
+  /* Plain facts under an intro (SkillWagon): label over value, divided by
+     hairlines — metadata, not badges. */
+  .pp__facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, auto));
+    justify-content: start;
+    max-width: 720px;
+    margin-top: 24px;
+    border-block: 1px solid var(--c-eyebrow-border);
+  }
+
+  .pp__fact {
+    padding: 12px 24px 12px 0;
+  }
+
+  .pp__fact + .pp__fact {
+    padding-left: 24px;
+    border-left: 1px solid var(--c-eyebrow-border);
+  }
+
+  .pp__fact dt {
+    font-size: var(--fs-xs);
+    line-height: 18px;
+    color: var(--c-muted);
+  }
+
+  .pp__fact dd {
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--c-ink);
   }
 
   .pp__actions {
@@ -694,6 +746,20 @@ const primary = comingSoon ? "Talk to our team" : "Discuss a similar project";
 
     .pp__cap:last-child:nth-child(odd) {
       grid-column: auto;
+    }
+
+    /* Facts two by two: a hairline between the pairs instead of beside. */
+    .pp__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pp__fact:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .pp__fact:nth-child(n + 3) {
+      border-top: 1px solid var(--c-eyebrow-border);
     }
   }
 

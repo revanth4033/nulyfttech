@@ -1,8 +1,8 @@
 nuLyft Work
-Selected Work | Content Master v2.1
+Selected Work | Content Master v2.2
 Platform: work.nulyfttech.com
 Company: nuLyft Technologies Private Limited
-Purpose: Present client projects nuLyft has designed and engineered, showing how product thinking, engineering and practical AI were applied to real operational challenges.
+Purpose: Present client projects nuLyft has designed and engineered, and platforms nuLyft has built for itself, showing how product thinking, engineering and practical AI were applied to real operational challenges.
 Runtime source: src/data/products.ts. Keep this document and that file aligned; the page copy below is what the site renders.
 
 POSITIONING
@@ -10,11 +10,14 @@ Cortex, Fleet Management and NxtDealer are client projects: platforms nuLyft des
 * No client names, logos, testimonials or confidential details.
 * No customer metrics, performance claims or outcomes that are not supported by evidence.
 * No demo offers. Each project's primary button opens the existing enquiry form.
-AI & Workflow Automation is an upcoming offering of nuLyft's own. Its Coming Soon page is unchanged by this revision (see section 04).
+SkillWagon (v2.2) is not a client project: it is a learning platform nuLyft built for itself, within the nuLyft Origin ecosystem. It is presented as nuLyft's own work, with its relationship stated as plain metadata, never as a client engagement (see section 04).
+AI & Workflow Automation is an upcoming offering of nuLyft's own. Its Coming Soon page is unchanged (see section 05).
+Selector order: 01 Cortex, 02 Fleet Management, 03 NxtDealer, 04 SkillWagon, 05 AI & Workflow Automation (always last).
 
 SELECTOR NOTE
 Shown under the project selector on desktop. (v2.1: the "Selected Work" heading and its introduction were removed from the selector by request.)
-Selector note: Client names and confidential details are withheld. AI & Workflow Automation is an upcoming offering of our own.
+Selector note: Client platforms and products developed within the nuLyft ecosystem.
+(v2.2: replaced "Client names and confidential details are withheld. AI & Workflow Automation is an upcoming offering of our own.", which no longer covered the collection once an internal platform joined it.)
 
 01. CORTEX
 Category: AI recruitment platform
@@ -175,7 +178,64 @@ We design and engineer business platforms that connect inventory, intelligent au
 CTA: Discuss a similar project
 SEO title: NxtDealer | AI-Powered Dealer Commerce Platform | nuLyft
 
-04. AI & WORKFLOW AUTOMATION (COMING SOON)
+04. SKILLWAGON
+Not a client project. A platform nuLyft built for itself, within the nuLyft Origin ecosystem: it supports the Learn stage of the Origin journey (Discover → Assess → Learn → Build → Prove → Launch). Added in v2.2.
+Category: Learning management system
+Selector category: Learning platform · Built by nuLyft
+Visual emphasis: SkillWagon's own interface designs (sample data), one screen per step of the learner's path, and a simple diagram of the Origin journey.
+Hero content
+SkillWagon
+A learning platform built for meaningful skill development.
+Developed by nuLyft as part of the nuLyft Origin ecosystem, SkillWagon provides a digital learning experience designed to support structured skill development and continuous learning.
+It brings courses, learning materials, quizzes and progress into one dedicated platform, supporting the journey from acquiring knowledge towards practical application.
+Facts (plain metadata under the intro, not badges):
+Platform: SkillWagon
+Category: Learning management system
+Relationship: Built internally by nuLyft
+Ecosystem: nuLyft Origin
+Primary CTA: Talk to our team (an internal platform: no "Discuss a similar project")
+Secondary CTA: See the learner's path (scrolls to "The learner's path through SkillWagon")
+Platform screen
+The learner's dashboard. Caption: The learner's dashboard: the course in progress, the week's learning activity and progress across courses.
+Note: SkillWagon interface designs, shown with sample data.
+Learning needed a place of its own
+Learning rarely happens in one place. Courses, recorded lessons, notes and quizzes tend to sit in different tools, and progress across them is hard to see, for learners and for the people guiding them.
+Within nuLyft Origin, the Learn stage needed more than a library of content: a structured experience that takes a learner from choosing what to learn to showing what they have understood.
+So we built SkillWagon, our own learning platform, designed and engineered by nuLyft to bring courses, learning materials, quizzes and progress together in one place.
+Where SkillWagon fits in nuLyft Origin
+The platform behind the Learn stage.
+nuLyft Origin is a career development journey in six stages. SkillWagon supports Learn: the stage where knowledge is acquired, practised and checked.
+Diagram (CSS): Discover → Assess → Learn (SkillWagon) → Build → Prove → Launch. Only the stage names are shown; nothing is claimed about the other five stages.
+What a learner completes in SkillWagon is meant to carry forward, from acquiring knowledge in Learn towards applying it in the stages that follow.
+The learner's path through SkillWagon
+Each step of the learning experience has its own screen, designed around what the learner needs at that point.
+01. Choose what to learn: A course page sets out what the learner will learn, the skills they will gain and the curriculum, module by module, before they enrol.
+Screen: a course page. Caption: A course page: what the learner will learn, the skills they will gain and what the course includes.
+02. Learn module by module: The course player keeps every module and section in view beside the lesson, with the section's resources and questions alongside, and marks each section as it is completed.
+Screen: the course player. Caption: The course player: modules and sections beside the lesson, with resources and Q&A for each section.
+03. Check understanding: Module-level quizzes let learners test what they have understood, with a question map that shows what is answered, unanswered and flagged.
+Screen: a quiz in progress. Caption: A quiz in progress: the question, the time remaining and the state of every question.
+The dashboard brings it back together: the course in progress, learning activity, and where each course and exam stands.
+Behind every course
+Built for the people who create and guide learning.
+SkillWagon has separate experiences for students, mentors and administrators, on desktop and mobile. Behind the learner's screens, courses are built, published and followed through to completion.
+01. Build a course module by module: A curriculum is organised into modules and sections, each with its video, description, tags and resources. (Screen: the course builder)
+02. Publish when it is ready: Courses move from draft to published, and can be previewed, edited, unpublished, cloned or archived from one workspace. (Screen: all courses)
+03. Manage enrolments and access: Administrators see who is enrolled in each course, review enrolment details and revoke access when needed. (Screen: a course's student enrolments)
+04. Follow how a course performs: Course analytics show enrolments, completion, progress and quiz attempts, so the people running a course can see where learners need more support. (Screen: course analytics)
+Learning that leads somewhere
+SkillWagon gives nuLyft Origin a dedicated platform for the Learn stage: a structured way to acquire knowledge, practise it and see progress, built by nuLyft.
+It is the same product thinking and engineering we bring to the platforms we build for clients, applied to a product of our own.
+Closing
+Planning a learning platform?
+We design and engineer learning experiences that bring courses, learners and progress together. The SkillWagon case study covers how its design came together.
+CTA: Talk to our team
+Second link: Read the case study (/work/lms-education-saas)
+SEO title: SkillWagon | Learning Management System | nuLyft
+SEO description: SkillWagon is nuLyft's own learning platform, part of the nuLyft Origin ecosystem: course pages, a module-by-module course player, quizzes and learner progress, with course building, enrolments and analytics behind them.
+Sources: every capability above is shown in SkillWagon's interface designs (src/assets/images/cap-design/skill-*.jpg) or stated in the LMS case study (src/data/caseLms.ts, /work/lms-education-saas). Deliberately not claimed, although some appear in the designs: certificates, workshops, live sessions, recommendations, skill-competency scoring, payments and AI features. Confirm any of these against the delivered platform before adding them.
+
+05. AI & WORKFLOW AUTOMATION (COMING SOON)
 Unchanged in this revision. An upcoming offering of nuLyft's own, not a client project. Recorded here as the page currently reads; edit it only when the offering's details are finalised.
 Category: AI integration · AI agents · RPA automation
 Status: Coming soon
@@ -187,7 +247,7 @@ Something intelligent is in the works.
 Primary CTA: Talk to our team
 
 PAGE CLOSING
-The work page ends on the site's shared CTA card and footer, the same component and copy as the home page (v2.1, by request; it replaced the "Have a business challenge worth solving?" closing card). It shows on all four routes.
+The work page ends on the site's shared CTA card and footer, the same component and copy as the home page (v2.1, by request; it replaced the "Have a business challenge worth solving?" closing card). It shows on every route.
 
 CONTENT PRINCIPLES
 * Each project tells its own story. There is no fixed case-study template; the structure follows what the project is about and what genuine material exists for it.
@@ -202,13 +262,15 @@ Project    Emphasis
 Cortex    Recruitment lifecycle in one platform, with AI candidate intelligence and recruiter-defined AI Skills.
 Fleet Management    Vehicle → telematics device → data → platform, with Teltonika-supported integration. In validation.
 NxtDealer    Two AI stories: promotional content from vehicle photos, and inventory recommendations between dealers.
+SkillWagon    nuLyft's own learning platform for the Learn stage of nuLyft Origin: the learner's path, screen by screen, and what sits behind each course.
 
 DESIGN PRINCIPLES (v2.1)
-* Every visual element has a purpose. No decorative gradients, glows, blurred orbs, background lighting or coloured shadows on the three client projects.
+* Every visual element has a purpose. No decorative gradients, glows, blurred orbs, background lighting or coloured shadows on the client projects or on SkillWagon.
 * Sections sit on the page ground and size to their content. A white surface marks an AI capability only; screens carry a hairline frame and a soft neutral shadow.
 * Brand purple marks hierarchy, interaction or status, never decoration. Text in purple uses the deeper #6624fa where it must meet AA contrast.
 * Prefer editorial layouts (two-column text and interface, numbered lists, full-width screens, simple diagrams) to a card around every item.
 * The AI & Workflow Automation Coming Soon panel is intentionally unchanged, including its own gradients.
 
-Content status: v2.1, aligned with src/data/products.ts. Ready for review by the project owner.
+Content status: v2.2, aligned with src/data/products.ts. Ready for review by the project owner.
 Cortex screens: these are the project's Figma interface designs, populated with dummy demonstration data (the company and candidate names in them are sample data, not client or candidate records). They are used exactly as designed: do not anonymise, edit or replace them.
+SkillWagon screens: SkillWagon's interface designs with sample data. Placeholder logos ("Logoipsum", "LearnHub") and lorem-ipsum review text appear in some of them; the dashboard and analytics screens are cropped to leave their placeholder sidebars out, and the course and enrolment screens are cropped from the LMS case-study exports to leave out the browser frame baked into them.

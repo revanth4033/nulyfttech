@@ -5,15 +5,18 @@
  * The first three entries are client projects: platforms nuLyft designed and
  * engineered for client businesses. They are presented as delivered work, not
  * as nuLyft's own products, and never name the client — no client names,
- * logos, testimonials or confidential details. The fourth is an upcoming
- * offering of nuLyft's own and carries `availability: "coming-soon"`.
+ * logos, testimonials or confidential details. The fourth, SkillWagon, is a
+ * platform nuLyft built for itself, within the nuLyft Origin ecosystem; it
+ * carries `relationship: "internal"`. The fifth is an upcoming offering of
+ * nuLyft's own and carries `availability: "coming-soon"`.
  *
  * Copy comes from `docs/product_content.md` (Content Master v2.1); keep the
  * two in step. Each project tells its story as an ordered list of blocks,
  * and the block kinds are deliberately project-shaped rather than one
  * case-study template: Cortex leads with its screens and the custom AI Skills
  * diagram, Fleet Management with its monitoring screen and the
- * vehicle-to-platform system, NxtDealer with its two AI stories. No block carries an
+ * vehicle-to-platform system, NxtDealer with its two AI stories, SkillWagon
+ * with nuLyft Origin and the learner's path through it. No block carries an
  * eyebrow label — headings say what the section is.
  *
  * To add an entry, append it to `products`; its route, selector item,
@@ -35,6 +38,16 @@ import fleetMonitoring from "../assets/images/fleet/fleet-monitoring.webp";
 import fleetDevices from "../assets/images/fleet/fleet-devices.webp";
 import fleetPackets from "../assets/images/fleet/fleet-packets.webp";
 import fleetAlerts from "../assets/images/fleet/fleet-alerts.webp";
+// SkillWagon: its interface designs, shared with the Product Design page's
+// SkillWagon project (cap-design/skill-*) and the LMS case study (case-lms/).
+import skillDashboard from "../assets/images/cap-design/skill-feature.jpg";
+import skillPreview from "../assets/images/cap-design/skill-feature-2.jpg";
+import skillPlayer from "../assets/images/cap-design/skill-feature-3.jpg";
+import skillAnalytics from "../assets/images/cap-design/skill-feature-4.jpg";
+import skillQuiz from "../assets/images/cap-design/skill-feature-5.jpg";
+import skillBuilder from "../assets/images/cap-design/skill-hero.jpg";
+import skillCourses from "../assets/images/case-lms/showcase-courses.jpg";
+import skillEnrolments from "../assets/images/case-lms/showcase-enrollments.jpg";
 
 /** The public home of the showcase. Canonical URLs point here. */
 export const WORK_ORIGIN = "https://work.nulyfttech.com";
@@ -45,13 +58,21 @@ export const MAIN_ORIGIN = "https://nulyfttech.com";
 export interface Shot {
   src: ImageMetadata;
   alt: string;
-  caption: string;
+  /** Optional: a screen that a step's own title and text already explain. */
+  caption?: string;
   /**
    * The frame's width / height, for a browser screen. The exports run past
    * what matters, so each is cropped from the top to its own content rather
    * than to one ratio for every screen.
    */
   aspect?: string;
+  /**
+   * A region of the export, in its own pixels, for a screen that carries
+   * something that does not belong in the picture — a placeholder sidebar,
+   * or the browser frame and plate baked into a case-study export. Sets the
+   * frame's aspect itself, so `aspect` is not needed with it.
+   */
+  crop?: { x: number; y: number; w: number; h: number };
 }
 
 export interface Capability {
@@ -177,6 +198,33 @@ export type Block =
       body: string[];
       shot: Shot;
     })
+  /** SkillWagon: the nuLyft Origin journey, with the stage this platform
+      serves marked. Only the stage names are shown; nothing is said about
+      the stages SkillWagon does not serve. */
+  | (Heading & {
+      kind: "origin";
+      body: string[];
+      /** Names the list for assistive tech; it is not shown. */
+      label: string;
+      stages: string[];
+      active: number;
+      /** Under the active stage: what serves it. */
+      activeNote: string;
+      after: string[];
+    })
+  /**
+   * SkillWagon: steps that each carry their own screen. `rows` alternates
+   * screen and copy down the page (the learner's path); `grid` sets them two
+   * by two, the copy under each screen (what sits behind the courses).
+   */
+  | (Heading & {
+      kind: "path";
+      layout: "rows" | "grid";
+      label: string;
+      intro?: string[];
+      steps: { title: string; body: string; shot: Shot }[];
+      after?: string[];
+    })
   /* --- the coming-soon offering --- */
   | {
       kind: "capabilities";
@@ -214,14 +262,22 @@ export interface Product {
    * "Talk to our team", its announcement, and no project closing.
    */
   availability?: "coming-soon";
+  /**
+   * `internal`: a platform nuLyft built for itself rather than for a client
+   * (SkillWagon). Reads like a project, with "Talk to our team" in place of
+   * "Discuss a similar project".
+   */
+  relationship?: "internal";
+  /** Plain facts under the intro — what the entry is and whose it is. */
+  facts?: { label: string; value: string }[];
   headline: string;
   intro: string[];
   /** A status chip beside the category ("In validation", "Coming soon"). */
   status?: string;
   secondary?: { label: string; target: string };
   blocks: Block[];
-  /** A client project's own closing section. */
-  closing?: { title: string; body: string };
+  /** A project's own closing section, with an optional second link. */
+  closing?: { title: string; body: string; link?: { label: string; href: string } };
   seo: { title: string; description: string };
 }
 
@@ -641,7 +697,182 @@ export const products: Product[] = [
     },
   },
 
-  /* --- 04 AI & Workflow Automation (coming soon) --------------------------
+  /* --- 04 SkillWagon (built by nuLyft, nuLyft Origin) ---------------------
+     Not a client project: nuLyft's own learning platform, the one behind the
+     Learn stage of nuLyft Origin. Capabilities are only those its interface
+     designs and the LMS case study (/work/lms-education-saas) establish. */
+  {
+    slug: "skillwagon",
+    name: "SkillWagon",
+    category: "Learning management system",
+    nav: { category: "Learning platform · Built by nuLyft" },
+    relationship: "internal",
+    headline: "A learning platform built for meaningful skill development.",
+    intro: [
+      "Developed by nuLyft as part of the nuLyft Origin ecosystem, SkillWagon provides a digital learning experience designed to support structured skill development and continuous learning.",
+      "It brings courses, learning materials, quizzes and progress into one dedicated platform, supporting the journey from acquiring knowledge towards practical application.",
+    ],
+    facts: [
+      { label: "Platform", value: "SkillWagon" },
+      { label: "Category", value: "Learning management system" },
+      { label: "Relationship", value: "Built internally by nuLyft" },
+      { label: "Ecosystem", value: "nuLyft Origin" },
+    ],
+    secondary: { label: "See the learner's path", target: "skillwagon-path" },
+    blocks: [
+      {
+        kind: "screen",
+        shot: {
+          src: skillDashboard,
+          alt: "A learner's SkillWagon dashboard: total learning time, exams taken, achievement score and points earned, the course in progress with its module and a continue-learning button, then weekly learning activity and progress by course",
+          caption: "The learner's dashboard: the course in progress, the week's learning activity and progress across courses.",
+          crop: { x: 412, y: 0, w: 2671, h: 1270 },
+        },
+        note: "SkillWagon interface designs, shown with sample data.",
+      },
+      {
+        kind: "story",
+        layout: "split",
+        title: "Learning needed a place of its own",
+        body: [
+          "Learning rarely happens in one place. Courses, recorded lessons, notes and quizzes tend to sit in different tools, and progress across them is hard to see, for learners and for the people guiding them.",
+          "Within nuLyft Origin, the Learn stage needed more than a library of content: a structured experience that takes a learner from choosing what to learn to showing what they have understood.",
+        ],
+        emphasis:
+          "So we built SkillWagon, our own learning platform, designed and engineered by nuLyft to bring courses, learning materials, quizzes and progress together in one place.",
+      },
+      {
+        kind: "origin",
+        id: "skillwagon-origin",
+        title: "Where SkillWagon fits in nuLyft Origin",
+        lead: "The platform behind the Learn stage.",
+        body: [
+          "nuLyft Origin is a career development journey in six stages. SkillWagon supports Learn: the stage where knowledge is acquired, practised and checked.",
+        ],
+        label: "The nuLyft Origin journey",
+        stages: ["Discover", "Assess", "Learn", "Build", "Prove", "Launch"],
+        active: 2,
+        activeNote: "SkillWagon",
+        after: [
+          "What a learner completes in SkillWagon is meant to carry forward, from acquiring knowledge in Learn towards applying it in the stages that follow.",
+        ],
+      },
+      {
+        kind: "path",
+        id: "skillwagon-path",
+        layout: "rows",
+        title: "The learner's path through SkillWagon",
+        label: "The learner's path",
+        intro: [
+          "Each step of the learning experience has its own screen, designed around what the learner needs at that point.",
+        ],
+        steps: [
+          {
+            title: "Choose what to learn",
+            body: "A course page sets out what the learner will learn, the skills they will gain and the curriculum, module by module, before they enrol.",
+            shot: {
+              src: skillPreview,
+              alt: "A course page for an advanced UI/UX designer course: its summary, rating and enrolments, what you'll learn, skills you'll gain, and a card with the price and what the course includes",
+              caption: "A course page: what the learner will learn, the skills they will gain and what the course includes.",
+              aspect: "2615 / 1400",
+            },
+          },
+          {
+            title: "Learn module by module",
+            body: "The course player keeps every module and section in view beside the lesson, with the section's resources and questions alongside, and marks each section as it is completed.",
+            shot: {
+              src: skillPlayer,
+              alt: "The course player: the course's modules and sections down the left with completed sections ticked, the lesson video, and the section's PDF resources, Q&A and comments below it",
+              caption: "The course player: modules and sections beside the lesson, with resources and Q&A for each section.",
+              aspect: "4096 / 2411",
+            },
+          },
+          {
+            title: "Check understanding",
+            body: "Module-level quizzes let learners test what they have understood, with a question map that shows what is answered, unanswered and flagged.",
+            shot: {
+              src: skillQuiz,
+              alt: "A quiz in progress: a multiple-choice question with one answer selected, a countdown timer, and a grid of twenty questions marked answered, flagged or still to do",
+              caption: "A quiz in progress: the question, the time remaining and the state of every question.",
+              aspect: "4096 / 2303",
+            },
+          },
+        ],
+        after: [
+          "The dashboard brings it back together: the course in progress, learning activity, and where each course and exam stands.",
+        ],
+      },
+      {
+        kind: "path",
+        layout: "grid",
+        title: "Behind every course",
+        lead: "Built for the people who create and guide learning.",
+        label: "What sits behind the courses",
+        intro: [
+          "SkillWagon has separate experiences for students, mentors and administrators, on desktop and mobile. Behind the learner's screens, courses are built, published and followed through to completion.",
+        ],
+        steps: [
+          {
+            title: "Build a course module by module",
+            body: "A curriculum is organised into modules and sections, each with its video, description, tags and resources.",
+            shot: {
+              src: skillBuilder,
+              alt: "The course builder's curriculum tab: modules across the top, sections down the left, and the selected section's video, title, description, tags and resource upload",
+              aspect: "4096 / 2304",
+            },
+          },
+          {
+            title: "Publish when it is ready",
+            body: "Courses move from draft to published, and can be previewed, edited, unpublished, cloned or archived from one workspace.",
+            shot: {
+              src: skillCourses,
+              alt: "The All courses screen in SkillWagon: course cards marked draft or published with edit, preview and publish actions, a menu to archive, clone or delete a course, and the same course seen from a student's point of view with its progress",
+              crop: { x: 125, y: 166, w: 1209, h: 632 },
+            },
+          },
+          {
+            title: "Manage enrolments and access",
+            body: "Administrators see who is enrolled in each course, review enrolment details and revoke access when needed.",
+            shot: {
+              src: skillEnrolments,
+              alt: "The student enrolments tab of a course: enrolled students with their email, phone number, amount paid and source, a revoke action for each, and a picker for adding students",
+              crop: { x: 125, y: 166, w: 1209, h: 632 },
+            },
+          },
+          {
+            title: "Follow how a course performs",
+            body: "Course analytics show enrolments, completion, progress and quiz attempts, so the people running a course can see where learners need more support.",
+            shot: {
+              src: skillAnalytics,
+              alt: "Course analytics for a React course: enrolments, active learners, completion rate, average progress and quiz attempts, course actions, an enrolment trend and the spread of learner progress",
+              crop: { x: 286, y: 0, w: 1843, h: 1030 },
+            },
+          },
+        ],
+      },
+      {
+        kind: "story",
+        layout: "statement",
+        title: "Learning that leads somewhere",
+        body: [
+          "SkillWagon gives nuLyft Origin a dedicated platform for the Learn stage: a structured way to acquire knowledge, practise it and see progress, built by nuLyft.",
+          "It is the same product thinking and engineering we bring to the platforms we build for clients, applied to a product of our own.",
+        ],
+      },
+    ],
+    closing: {
+      title: "Planning a learning platform?",
+      body: "We design and engineer learning experiences that bring courses, learners and progress together. The SkillWagon case study covers how its design came together.",
+      link: { label: "Read the case study", href: "/work/lms-education-saas" },
+    },
+    seo: {
+      title: "SkillWagon | Learning Management System | nuLyft",
+      description:
+        "SkillWagon is nuLyft's own learning platform, part of the nuLyft Origin ecosystem: course pages, a module-by-module course player, quizzes and learner progress, with course building, enrolments and analytics behind them.",
+    },
+  },
+
+  /* --- 05 AI & Workflow Automation (coming soon) --------------------------
      Content is not final: this is the announcement, from the brief alone.
      When the offering is ready, replace the blocks with its story and drop
      `availability` so it reads like the others. */
@@ -701,8 +932,10 @@ export const productCanonical = (slug: string) => `${WORK_ORIGIN}/${slug}`;
 export const enquiryHref = (p: Product) =>
   `/contact?product=${encodeURIComponent(p.name)}#contact-form`;
 
-/** Selected Work's own copy: the note under the selector. The page ends on
-    the site's shared CTA card and footer (`CtaFooter`). */
+/** Selected Work's own copy: the note under the selector. It covers the whole
+    collection — client projects and nuLyft's own platforms — so it names no
+    single kind. The page ends on the site's shared CTA card and footer
+    (`CtaFooter`). */
 export const selectedWork = {
-  note: "Client names and confidential details are withheld. AI & Workflow Automation is an upcoming offering of our own.",
+  note: "Client platforms and products developed within the nuLyft ecosystem.",
 };

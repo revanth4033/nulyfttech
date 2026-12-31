@@ -377,9 +377,14 @@ const items = products.map((p, i) => ({ p, i, num: productNumber(i), href: produ
     }
 
 
-    /* Four names across a phone are ~60px each; two rows of two read. */
+    /* Five names across a phone are ~50px each; rows of two read, and an
+       odd last entry takes its row whole rather than half of it. */
     .sc__switch ol {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sc__switch li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 </style>

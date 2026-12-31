@@ -1,0 +1,179 @@
+---
+import type { Block } from "../../data/products";
+
+/**
+ * SkillWagon: the nuLyft Origin journey — six stages on one rail — with the
+ * stage SkillWagon serves as the one solid node, named under it. The other
+ * stages carry their names only: this page describes Learn and nothing it
+ * cannot vouch for.
+ *
+ * Outlined nodes on the page ground, no card and no glow. Across on desktop,
+ * down the left on a phone. Static: nothing here moves.
+ */
+type Origin = Extract<Block, { kind: "origin" }>;
+interface Props {
+  block: Origin;
+}
+
+const { block: b } = Astro.props;
+---
+
+<section class="pp__block orig" id={b.id} data-sc-block data-animate>
+  <div class="orig__head">
+    <h2 class="pp__title">{b.title}</h2>
+    {b.lead && <p class="pp__subtitle">{b.lead}</p>}
+    <div class="pp__body orig__body">
+      {b.body.map((para) => <p class="pp__p">{para}</p>)}
+    </div>
+  </div>
+
+  <ol class="orig__stages" aria-label={b.label} style={`--n:${b.stages.length}`}>
+    {b.stages.map((stage, i) => (
+      <li
+        class:list={["orig__stage", { "orig__stage--active": i === b.active }]}
+        aria-current={i === b.active ? "step" : undefined}
+      >
+        <span class="orig__node" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+        <span class="orig__text">
+          <span class="orig__name">{stage}</span>
+          {i === b.active && <span class="orig__note">{b.activeNote}</span>}
+        </span>
+      </li>
+    ))}
+  </ol>
+
+  <div class="pp__body orig__after">
+    {b.after.map((para) => <p class="pp__p">{para}</p>)}
+  </div>
+</section>
+
+<style>
+  .orig {
+    --node: 44px;
+  }
+
+  .orig__body {
+    margin-top: 16px;
+  }
+
+  /* One rail behind every node, from the first node's centre to the last's:
+     the columns are equal and the nodes centred in them, so the rail's ends
+     sit half a column in. */
+  .orig__stages {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    margin-top: 32px;
+  }
+
+  .orig__stages::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--node) / 2 - 1px);
+    left: calc(100% / var(--n) / 2);
+    right: calc(100% / var(--n) / 2);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--c-eyebrow-border);
+  }
+
+  .orig__stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .orig__node {
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 12px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #6624fa; /* deeper brand purple: AA on white */
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+  }
+
+  .orig__stage--active .orig__node {
+    color: var(--c-surface);
+    background: var(--c-accent);
+    box-shadow: none;
+  }
+
+  .orig__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .orig__name {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-ink);
+  }
+
+  .orig__stage:not(.orig__stage--active) .orig__name {
+    color: var(--c-muted);
+    font-weight: 500;
+  }
+
+  .orig__note {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 18px;
+    color: #6624fa;
+  }
+
+  .orig__after {
+    margin-top: 32px;
+  }
+
+  /* Down the left once six stages no longer fit across. */
+  @media (max-width: 700px) {
+    .orig {
+      --node: 40px;
+    }
+
+    .orig__stages {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .orig__stages::before {
+      top: calc(var(--node) / 2);
+      bottom: calc(var(--node) / 2);
+      left: calc(var(--node) / 2 - 1px);
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+
+    .orig__stage {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .orig__text {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+    }
+
+    .orig__name {
+      font-size: var(--fs-body);
+      line-height: 22px;
+    }
+  }
+</style>
