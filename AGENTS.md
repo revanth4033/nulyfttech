@@ -28,8 +28,10 @@ below:
 
 - **Astro 7** — static output, zero UI framework (no React/Vue). Plain `.astro` components.
 - **GSAP 3.15** — all plugins are free in this version. Registered centrally in
-  `src/scripts/gsap.ts`: ScrollTrigger, ScrollSmoother, SplitText, CustomEase,
-  Flip, DrawSVG, MotionPath, Observer.
+  `src/scripts/gsap.ts`, and **only four are**: ScrollTrigger, ScrollSmoother,
+  SplitText, CustomEase. Flip, DrawSVG, MotionPath and Observer are not
+  registered — import and register one there before using it, or it
+  silently no-ops.
 - **Styling** — Astro scoped `<style>` blocks per component + CSS custom
   properties in `src/styles/tokens.css`. No Tailwind, no CSS-in-JS.
 
@@ -48,15 +50,18 @@ src/
     tokens.css               # Figma variables → CSS custom properties
     global.css               # reset, layout primitives, animation base state
   pages/
-    index.astro
-    studio.astro
-    careers.astro
+    index.astro                # home (redesign); home-old.astro is the previous one
+    studio.astro  about.astro  contact.astro  careers.astro
+    privacy-policy.astro  terms-and-conditions.astro
     product-design.astro       # capability pages — see "Capability pages"
     product-engineering.astro
     ai-automation.astro
-    work/lms-education-saas.astro
+    studio/nxtdealer.astro     # NxtDealer case study (was work/nxtdealer)
+    work/lms-education-saas.astro  # Skill Wagon case study (Work's SkillWagon links it)
     work/ai-recruitment-platform.astro
-    work/automotive-marketplace.astro
+    work/index.astro           # nuLyft Work — Selected Work (opens Cortex)
+    work/[product].astro       #   one page per entry in data/products.ts
+vercel.json                    # work.nulyfttech.com routing only — see "nuLyft Work"
 ```
 
 ## Conventions
@@ -524,11 +529,103 @@ measured settings, not one.
 
 ## Home page (redesign) — Figma 664:2977
 
-`src/pages/index.astro` is the redesigned home page; the previous one lives on
+**Since 31 Dec 2026 the home page tells a new story (first draft, awaiting
+the user's per-section review) — this section's Figma notes describe the
+page it replaced, which is kept whole at `/home-previous`** (noindex, linked
+from nowhere; it replaced `/hero-previous`, which held the old hero alone).
+After a review of boldtech.dev the user agreed each section should answer
+one buyer question, in order, and back it with something real — no
+testimonials, partner badges or numbers, because none exist. `index.astro`
+is now `HomeHeroHub` (a client-logo row under it was removed by request;
+archived in `local-backups/2026-12-31-home-clients-row.tar.gz`) → `HomeWork` (Cortex, NxtDealer, Fleet Management: real screens via
+`ShowcaseShot`, kind of business only, linking `/work/<slug>`) →
+`HomeServices` (the three capabilities with what each delivers) →
+`HomeIndustries` (only industries a real platform was built for) →
+`HomeProcess` (Product Engineering's five steps, word for word) →
+`HomeStack` (the AI page's technology groups, read from `capAi.ts`, drawn
+since review as one product in six layers on a dark band — business apps
+at the top, data and infrastructure at the foundation, each with its role —
+joined by a nuLyft spine down the left; layer order and roles in
+`stack.layers`) →
+`HomeOwn` (SkillWagon, nuLyft's own, never among the client work — one
+wide card, screen on a dotted plate beside the copy; AI & Workflow
+Automation was shown beside it and removed by request, the offering being
+dropped, though it is still an entry in nuLyft Work) → `HomeFaq` (native `<details>`; draft answers drawn
+only from site copy, for the user to confirm) → `CtaFooter`. Copy is
+`src/data/homeStory.ts`, whose header says where every line comes from.
+If client logos return, never beside a project. **What we do and
+Industries are illustration-led, not cards (the user rejected the first
+draft's icon cards as "old card designs")**: each capability is a live
+picture of what a client gets — a screen being designed, a product in
+layers (web and mobile apps over APIs, over data, integrations and cloud),
+a request handled by an AI agent into three finished tasks — on a 300 x 220
+stage; each industry is a fragment of the platform built in it (a
+shortlisted candidate, a bike listing with Generate reel, a vehicle on its
+route, a course in progress), built from that platform's own UI words and
+sample data with no figures, and links the project. Both are aria-hidden
+DOM drawn with `showcase/glyphs.ts`-style id-less paths. **Second review:
+one structure, nothing floating.** Every item is a framed card (picture
+plate inset 8px in a white frame, ring as an `::after` overlay, copy, a
+footer row with the link), and every picture is an app window standing on
+the plate's floor (`sections/HomeWindow.astro`: dots, the screen's name,
+optional Live) — free-floating pictures read as "floating in air". What we
+do gives each capability the same copy shape (a ~62-character line and
+exactly four short chips) and lays the cards on four shared rows with
+`grid-template-rows: subgrid`, so name, chips and footer align across all
+three at every width (they were three heights). **Third review: Industries
+must not look like What we do**, so it is no longer cards — a full-width
+strip split into columns by hairlines, copy on top (number, industry,
+project then category, link) and below it each window as a whole card,
+set on the copy's left edge, as wide as the copy and with the copy's
+padding under it (all four one height); it lifts 6px on hover. **The strip scrolls
+sideways so more industries need no layout change (by request)**: from 1240
+four columns fill the content width exactly (`flex-basis: 25%` of a track
+inset to the content column), narrower they hold 280px and snap, with the
+next one peeking. Arrows appear only when it overflows — ScrollSmoother's
+`normalizeScroll` eats sideways wheel scrolling on desktop; touch swipes
+natively. Earlier versions are archived in
+`local-backups/2026-12-31-home-services-industries-{cards,floating}.tar.gz`
+and `…-home-industries-cards-v2.tar.gz`.
+The dev server served stale CSS twice during this work; restart it clean
+(`npx astro dev stop && rm -rf node_modules/.vite && npm run dev`) before
+believing a capture. Static apart from `reveal.ts` and What we do's
+pictures (user-approved): each loops a short story while the section is on
+screen — click-and-select, pulses through the architecture, a task flow
+ticking in — as CSS keyframes, paused off screen by an IntersectionObserver
+(`.is-idle`) and `animation: none` under reduced motion, every keyframe
+set resting on the static picture. Verify with `getAnimations()` and
+`currentTime`, never by calling `play()`: a script `play()` overrides the
+CSS paused state and the off-screen pause then looks broken. Ask before
+moving anything else. `HomeStack`'s logos
+sit on dark tiles because six of the AI page's logos are drawn in white for
+its dark band — on a light chip they vanish. Swept 1440 -> 320 with no
+sideways scroll.
+
+`src/pages/home-previous.astro` is the redesigned home page as it stood
+before that; the one before it lives on
 at `/home-old` (`pages/home-old.astro`, untouched). Five sections plus the
 shared CTA + footer — `sections/HomeHero`, `HomeAbout`, `HomeCraft`,
 `HomeWhy`, `HomeShaping` — with copy and geometry in `src/data/home.ts`.
 Built desktop-first, then adapted in code down to 320 (no Figma mobile frames) — see "Home — mobile" below.
+
+**The hero is `sections/HomeHeroHub.astro` since 31 Dec 2026 — not Figma's,
+and not the three slides.** After several rejected hero rounds the user kept
+only the copy ("Your business has challenges. / We build the technology to
+solve them.") and had the picture redrawn from a dark reference of theirs,
+layout only, made light: the nuLyft mark in a 96px gradient tile at the
+centre (128 was "hitting on the face"), rings, a glow and faint conic rays
+behind it; "Your challenges" on the left (white cards, dashed lines in) and
+"What we build" on the right (purple cards, centred, solid lines out, each
+linking its capability page), row n answering row n. Copy in `heroHub` in
+`data/home.ts`; the glyph is `brand/home/hero-mark.svg`, cut from the why
+mark. Connectors are drawn by the component's script from the laid-out
+boxes (`getBoundingClientRect` relative to the picture, so the reveal's
+translate cancels), redrawn on resize; stacks below 1180 (at 1100 the left
+cards wrapped). Static — no motion yet; the user describes it first. It was
+explored at `/hero-exploration` (removed; archived in `local-backups/`).
+**The three-slide hero below is kept, untouched, on `/home-previous`**
+(noindex, linked from nowhere) with the rest of the previous page. Everything written below about the hero's slides, notch,
+glow and photos describes that component.
 
 **The nav and footer changed with it, site-wide.** `Nav.astro` is now the
 floating 1240 x 72 card 48px down (Figma 664:2984) on every page; inner-page
@@ -623,7 +720,19 @@ stroke takes no room, and at 20 two bodies wrap a line early.
 (it sits at 102.33% across), so it is not shown; the footer logo is wider and
 does show it.
 
-**Buttons have brand hover / pressed / focus states (by request)**, replacing
+**Buttons are flat and level since 31 Dec 2026 (by request, explored on the
+new home hero first).** The Figma pill read as 3D: gradient, inset shadow,
+-0.65deg tilt, white arrow disc. `PillButton` solid is now one flat
+`#6d2efa` (not the `#834dfb` accent: white on it passes AA, 5.6:1 against
+4.2:1), `#5a14f4` hover, `#4e05ef` pressed, no shadow, no tilt, padding 24,
+and a line arrow in the label colour (`icons/arrow-line.svg`); `flat` is a
+no-op kept for old call sites. Outline pills keep their look, only level.
+`CtaFooter`'s own `.cta__btn` matches. Not changed: `/home-old`'s
+`HeroStage` button, and the tilted labels that once matched the pills
+(About partner tags, Product Design fact labels). The paragraph below is
+the previous design, kept for history.
+
+**(Previous design.) Buttons have brand hover / pressed / focus states (by request)**, replacing
 the old 2px lift — all in `PillButton` (plus `CtaFooter`'s own button and the
 dark-band override in `CapProject`). Purples only: hover deepens the fill
 (#7437fb -> #5a14f4 gradient, or #6c2cfa flat) with a soft purple glow and
@@ -844,7 +953,9 @@ links point at sections that do not exist yet (`#studio`, `#careers`,
 of the page; the handler calls `preventDefault` and then does nothing, so
 they are simply inert until their target is built.
 
-Targets currently wired:
+Targets currently wired — **this table is the old home page's** (now
+`/home-old`). The redesigned nav and footer link pages, not anchors: Work is
+`/studio`, the capability pages are in the Capabilities menu.
 
 | link | href | lands on |
 | --- | --- | --- |
@@ -1185,6 +1296,346 @@ card, and a `ResizeObserver` on the card refreshes on any change. The active
 entry follows the section crossing 40% of the viewport. Below 1081 the rail
 becomes an "On this page" disclosure that closes when a link is chosen.
 
+## nuLyft Work — Selected Work
+
+`/work` and `/work/<slug>`, to be published at **work.nulyfttech.com**. No
+Figma frame: built in the site's language from written briefs, 17–19 Dec
+2026, then refined against Vercel Previews the user reviewed (commits
+`63fc7c6`, `15b420b`, `67b16be`). SkillWagon joined as the fifth entry on
+22 Dec 2026 (uncommitted at the time of writing; awaiting the user's
+review). Copy is `docs/product_content.md`, **Content Master v2.2**, which
+mirrors `src/data/products.ts` line for line — change the two together.
+
+| # | route | entry | what it is | status |
+| --- | --- | --- | --- | --- |
+| 01 | `/work/cortex` | Cortex | AI recruitment platform, for a staffing business | — |
+| 02 | `/work/fleet-management` | Fleet Management | Fleet management & telematics, for a fleet and vehicle operations business | In validation |
+| 03 | `/work/nxtdealer` | NxtDealer | AI-powered dealer commerce, for a two-wheeler dealer business | — |
+| 04 | `/work/skillwagon` | SkillWagon | nuLyft's own learning platform (LMS), built internally, part of nuLyft Origin | — |
+| 05 | `/work/ai-workflow-automation` | AI & Workflow Automation (selector: "AI & Automation") | nuLyft's own upcoming offering: custom AI integration, AI agents, RPA automation | Coming soon |
+
+`/work` renders Cortex (`defaultProduct`, the first entry). AI & Workflow
+Automation stays last whatever is added. The SkillWagon *case study* keeps
+its own route, `/work/lms-education-saas` (a static page, which outranks
+`[product]` for its path); the Work entry links to it from its closing row.
+
+**Positioning — the three projects are client work, not nuLyft
+products.** Cortex, Fleet Management and NxtDealer are platforms nuLyft
+designed and engineered *for client businesses*, told as delivered work
+("For a staffing business … we designed and developed …"). Never name a
+client, add a client logo, invent a testimonial, metric or result, or
+present them as something nuLyft sells. No "Product showcase", "our
+product", "Demo available" or "Request a demo" anywhere. AI & Workflow
+Automation is an upcoming offering of nuLyft's own; it carries
+`availability: "coming-soon"` and its Coming Soon panel is approved as it
+stands — do not touch it unless asked. When its real content arrives,
+replace its blocks and drop the flag.
+
+**SkillWagon is the opposite case: not a client project.** It is a
+learning platform nuLyft built for itself, part of the **nuLyft Origin**
+ecosystem, supporting the *Learn* stage of the Origin journey (Discover →
+Assess → Learn → Build → Prove → Launch; the user's own description; the
+repo holds nothing else on Origin). It carries `relationship: "internal"`,
+which swaps "Discuss a similar project" for "Talk to our team", and
+`facts` — Platform / Category / Relationship ("Built internally by
+nuLyft") / Ecosystem — rendered as a plain hairline row under the intro,
+not as badges; its selector category reads "Learning platform · Built by
+nuLyft". Never word it as client work. **The LMS case study contradicts
+this**: its fact row says "Client: Skill Wagon", "Business Type: B2B", and
+one export is a "Build Your Teaching Business Online" marketing page. The
+Work entry follows the user's positioning; the case study was not changed
+(flagged to the user, 22 Dec). Spelling: "SkillWagon" in Work, "Skill
+Wagon" in the case study and on the Product Design page.
+
+### Storytelling — no shared case-study template
+
+Each entry's story is an ordered list of `blocks`, and the block kinds are
+shaped by the project, not by a challenge / solution / outcome mould. Give
+an entry only the blocks it has genuine material for, and never invent a
+feature or a workflow — every claim in the content master is meant to be
+checked against the delivered platform.
+
+- **Cortex** — `screen` (ranked candidates) → `story` (why the recruitment
+  process needed a connected workflow) → `features` (five numbered things
+  the platform does with a requirement, beside the pipeline screen) →
+  `skills` (job-description skills plus recruiter-defined **custom AI
+  Skills**, joined into AI-assisted evaluation; `#cortex-ai`) → `workflow`
+  (seven steps, job requirement to candidate deployment; AI on skill
+  extraction, resume analysis and evaluation) → closing `story`.
+- **Fleet Management** — `screen` (monitoring console) → `story` → `system`
+  (vehicle → telematics device, "Teltonika supported" → platform, with the
+  device-registry screen; `#fleet-system`) → `signals` (location, ignition,
+  speed, GPS coordinates, events, with the packet-log and alerts screens)
+  → `story` (designed around real device data) → `workflow` (five glyph
+  nodes, with the "In validation" development status under it).
+- **NxtDealer** — `story` → `features` (two phone screens; the vehicle
+  record's details as chips) → `promo` (AI story one: posts and reels from
+  vehicle photos, six steps beside the template and reel screens;
+  `#nxtdealer-ai`) → `match` (AI story two: demand at "Dealer A", stock at
+  "Dealer B", an AI recommendation between them — illustrative, no real
+  dealers) → `journey` (five steps beside the marketplace screen, WhatsApp
+  and phone contact) → closing `story`. **Keep the two AI stories apart:**
+  content creation and inventory recommendation are different capabilities.
+- **SkillWagon** — `screen` (the learner's dashboard) → `story` (why
+  learning needed a place of its own) → `origin` (the six Origin stages on
+  one rail, Learn solid and named "SkillWagon"; nothing is said about the
+  other five; `#skillwagon-origin`) → `path` rows (the learner's path:
+  course page, course player, quiz — each step beside its own screen, sides
+  alternating; `#skillwagon-path`) → `path` grid ("Behind every course":
+  course builder, all courses, enrolments, analytics, two by two) →
+  closing `story`. Its closing row adds an outline "Read the case study"
+  link to `/work/lms-education-saas` (`closing.link`). **Claims are only
+  what the designs show and the case study states.** Certificates,
+  workshops, live sessions, recommendations, skill-competency scoring,
+  payments and AI appear in some designs or on the Product Design page but
+  are deliberately not claimed — confirm against the delivered platform
+  first.
+- **AI & Workflow Automation** — `capabilities` (three areas of focus) →
+  `announcement` ("Something intelligent is in the works.", with the
+  `ShowcaseConnect` picture).
+
+### Architecture
+
+| piece | file |
+| --- | --- |
+| `Product` / `Block` types, the five entries, `WORK_ORIGIN`, `MAIN_ORIGIN`, `productPath`, `productCanonical`, `enquiryHref`, `selectedWork.note` | `src/data/products.ts` |
+| routes — both render `ShowcasePage` with the active slug | `pages/work/index.astro`, `pages/work/[product].astro` (`getStaticPaths` from `products`) |
+| nav, desktop rail, tablet/phone switch, every panel, then `CtaFooter` | `components/showcase/ShowcasePage.astro` |
+| one entry: intro, its blocks in order, its own closing; renders `screen`, `story`, `workflow`, `capabilities`, `announcement` itself | `ProductPanel.astro` |
+| `features` | `ShowcaseFeatures.astro` |
+| `skills` (Cortex) | `ShowcaseSkills.astro` |
+| `system`, `signals` (Fleet) | `ShowcaseSystem.astro`, `ShowcaseSignals.astro` |
+| `promo`, `match`, `journey` (NxtDealer) | `ShowcasePromo.astro`, `ShowcaseMatch.astro`, `ShowcaseJourney.astro` |
+| `origin`, `path` (SkillWagon) | `ShowcaseOrigin.astro`, `ShowcasePath.astro` |
+| workflow rail (nodes, glyphs, AI sparkles) | `ShowcaseFlow.astro` |
+| a real screen in a browser (three dots, no URL) or phone frame | `ShowcaseShot.astro` |
+| the Coming Soon picture | `ShowcaseConnect.astro` |
+| id-less line glyphs and the AI sparkle | `components/showcase/glyphs.ts` |
+| switching, history, head metadata, rail pin, entrances, subdomain links | `src/scripts/showcase.ts` |
+| subdomain routing | `vercel.json` |
+
+**Adding an entry** is one item in `products` — route, selector item,
+title, description and canonical all follow — plus its slug in the
+`vercel.json` rewrite. **Adding a block kind** is a member of the `Block`
+union, a component, and one line in `ProductPanel`'s dispatch. The shared
+type — `.pp__title`, `.pp__subtitle`, `.pp__p`, `.pp__emph`, `.pp__note`,
+`.pp__surface` — is styled once in `ProductPanel` as `.pp :global(…)`; each
+block component styles only its own layout.
+
+### Page structure, navigation and CTAs (as of `67b16be`)
+
+- **Selector**: a numbered list, 01–05, under `aria-label="Projects"` —
+  name, category, and a "Coming soon" tag on 05 — with one note under it on
+  desktop: "Client platforms and products developed within the nuLyft
+  ecosystem." (v2.2; it replaced "Client names and confidential details are
+  withheld. AI & Workflow Automation is an upcoming offering of our own.",
+  which would have filed SkillWagon under client work.) **There is no
+  heading or introduction above the selector.** A "Selected Work" heading
+  and intro paragraph were removed by request in `67b16be`; do not bring
+  them back.
+- **Entry intro**: the category badge ("01 · AI recruitment platform", an
+  `EyebrowBadge`) and status chip — category and status are deliberate
+  metadata, the one badge kept — then the name (`h1`), headline, intro and
+  buttons.
+- **Client projects**: primary **"Discuss a similar project"**; an outline
+  secondary jumps to the signature section — "See the AI capabilities"
+  (Cortex, NxtDealer) or "See how it connects" (Fleet).
+- **SkillWagon** (internal): primary "Talk to our team"; secondary "See
+  the learner's path".
+- **Coming soon**: "Talk to our team", in the intro and the announcement.
+- Every enquiry button goes to `enquiryHref()` —
+  `/contact?product=<name>#contact-form`. **The contact form does not read
+  `?product` yet**; prefilling its message is a small change in
+  `ContactForm.astro` that has not been made.
+- **Each project ends on its own closing row** (`closing` in the data,
+  e.g. Cortex: "Building a smarter recruitment platform?") with the entry's
+  primary button — "Discuss a similar project", or "Talk to our team" for
+  SkillWagon, which also carries `closing.link` — a row under a rule, not a
+  card. The coming-soon entry has none.
+- **The page then ends on the shared `CtaFooter`** with its default copy —
+  the same CTA card and footer as the home page ("Have a product worth
+  building? Let's talk about it", "Start a conversation") — on every
+  route; `cta-fan.ts` is loaded for it. It replaced the showcase's own
+  "Have a business challenge worth solving?" closing card by request in
+  `67b16be`; do not reintroduce that card.
+- No "Next product" link at the foot of a story.
+
+### Visual rules (v2.1, set on review of the Preview)
+
+- **On the client projects and SkillWagon: no decorative gradients (corner washes
+  included), glows, blurred orbs, background lighting or coloured
+  shadows.** Sections sit on the page ground, size to their content and are
+  divided by space. No card around every item, no nested containers, no
+  column stretched to match its neighbour and leaving a hole.
+- A white surface (`.pp__surface`) means an AI capability — Skills, Promo,
+  Match — and nothing else.
+- Screens carry a hairline and a soft *neutral* shadow. Diagrams are
+  outlined nodes on the page ground, with one solid accent node where
+  things land (AI-assisted evaluation, the AI recommendation, the
+  platform, SkillWagon's Learn stage).
+- Brand purple marks hierarchy, interaction or status, never decoration;
+  purple *text* uses `#6624fa` to meet AA.
+- No eyebrow labels on sections — headings say what a section is. A
+  block's `lead` is a subtitle in the accent ink, not an eyebrow.
+- Prefer editorial layouts — two columns of text and interface, numbered or
+  hairline lists, full-width screens, simple diagrams.
+- The open selector item is white, ringed by a 1.5px inset accent line
+  (`15b420b`; v1's lavender border and purple drop shadow were removed with
+  the other glows).
+- **The Coming Soon panel is exempt** and unchanged: its card (`.pp__card`,
+  `.pp__soon`) keeps its radial gradients, and its capability cards are
+  white at rest and light purple on hover.
+
+### Assets — genuine screens only, with sample data
+
+No mock-ups, stock imagery, invented statistics or AI outputs. Where no
+screen exists, draw a diagram in CSS or from `glyphs.ts`. Each browser shot
+takes its own `aspect` in the data — exports are cropped from the top to
+their own content, not to one ratio.
+
+- **Cortex** — `cap-design/aster-feature.jpg` (ranked candidates) and
+  `aster-feature-3.jpg` (requirement pipeline). These are the project's
+  **Figma interface designs, populated with dummy demonstration data — the
+  company name (Wipro) and the candidate names are sample data, not client
+  or candidate records. Use them exactly as designed: never anonymise,
+  edit, crop out or replace them.** The custom AI Skills section is a CSS
+  diagram (the designs have no skills screen), captioned as illustrative.
+- **Fleet Management** — four screens captured read-only from the working
+  prototype (`https://fleet-tracking-gps.vercel.app/`, signed in through
+  its Sign In action), 1600 × 1000 at 1.5×, application only, in
+  `src/assets/images/fleet/`:
+
+  | file | shown |
+  | --- | --- |
+  | `fleet-monitoring.webp` | lead screen under the intro |
+  | `fleet-devices.webp` | under "Connecting vehicles, devices, and operations" |
+  | `fleet-packets.webp` | under "From device signals to fleet visibility" |
+  | `fleet-alerts.webp` | under the packets screen |
+
+  The prototype's map is a schematic basemap ("map SDK not wired yet") and
+  the note under the lead screen says so — never call it a live or real
+  map. Vehicle names, registrations, IMEIs and places are the prototype's
+  demonstration data.
+- **NxtDealer** — its own app screens: `cap-design/auto-feature-5.jpg`
+  (stock), `auto-phone-3.jpg` (adding a vehicle), `auto-feature-4.jpg`
+  (choosing a template), `auto-phone-2.jpg` (the generated reel),
+  `auto-feature.jpg` (the dealer marketplace).
+- **SkillWagon** — its interface designs, shared with the Product Design
+  page and the LMS case study; nothing was copied or re-exported:
+
+  | file | shown |
+  | --- | --- |
+  | `cap-design/skill-feature.jpg` | lead: the learner's dashboard, `crop` (sidebar off) |
+  | `cap-design/skill-feature-2.jpg` | path 01, course page |
+  | `cap-design/skill-feature-3.jpg` | path 02, course player |
+  | `cap-design/skill-feature-5.jpg` | path 03, quiz |
+  | `cap-design/skill-hero.jpg` | behind 01, course builder |
+  | `case-lms/showcase-courses.jpg` | behind 02, all courses, `crop` |
+  | `case-lms/showcase-enrollments.jpg` | behind 03, enrolments, `crop` |
+  | `cap-design/skill-feature-4.jpg` | behind 04, course analytics, `crop` (sidebar off) |
+
+  **`Shot.crop`** (`{x, y, w, h}` in the export's own pixels) shows a
+  region of an export without re-exporting it: the frame takes the
+  region's ratio and the image is sized and offset inside it, requested
+  larger by the same factor. Used for the placeholder "Logoipsum" /
+  "LearnHub" sidebars of two designs, and for the two case-lms exports,
+  whose browser frame, lavender plate and shadow are baked in — the crop
+  (125, 166, 1209 × 632 of 1460 × 1032) is the app area inside that frame.
+  The other case-lms exports are tilted or carry overlays and are not
+  used. Shots without `crop` render exactly as before. `caption` is
+  optional; the grid steps' screens have none.
+
+### Mechanics
+
+**Every entry's story is in every page.** The inactive panels carry
+`hidden`; the script swaps them, `pushState`s the route, and copies the
+panel's `data-title` / `data-description` / `data-canonical` into the head,
+plus `data-kind` (`project` / `upcoming`; SkillWagon is `project`) onto
+the page. `popstate`
+restores the entry the URL names. The selector links are real routes, so
+without JS each one is a plain page load. Modified clicks (new tab) are left
+to the browser.
+
+**Canonicals point at the subdomain** (`https://work.nulyfttech.com/<slug>`,
+`/work` too, which is Cortex) through `BaseLayout`'s optional `canonical`
+prop; every other page keeps its own URL as before.
+
+**The rail is a pin, as on the legal pages** — sticky never engages under
+ScrollSmoother. From 1081 up it pins at `NAV_H + 24` (144) when it fits the
+window, and **by its foot** (`bottom bottom-=24`) when it does not — on
+1366 × 768 and 1280 × 720 the last entry and the note stay on screen. It
+runs for the story's height less the rail's, re-measured by a
+ResizeObserver on the content (the height changes on every switch). Below
+1081 the rail becomes a switch above the story — five across on a tablet,
+two by two at 560 and under, the odd fifth taking its row whole. With five
+entries the pinned rail is 553px tall and still clears 1280 × 720. A switch returns the reader to the top of the
+story (or of the switch, on a phone), never further down.
+
+**Entrances are armed per panel, not by `reveal.ts`.** A hidden panel's
+ScrollTriggers measure as zero, so blocks (`data-sc-block` +
+`data-animate`) are armed the first time their panel is shown: blocks on
+screen fade up together, the rest as they are reached. A panel seen before
+fades in whole. Workflow rails fill node by node the first time they are
+seen (`.is-run`); without JS, under reduced motion, or once run they are
+drawn lit. `reveal.ts` is still loaded for the shared footer.
+
+**Inline glyphs, not `<Icon>`, for anything repeated across panels.** Every
+panel is in the page and all but one are `display: none`, so a second copy of an
+inlined icon resolves its ids into a hidden one and can paint nothing (the
+Icon trap under "Home — mobile"). `glyphs.ts` holds the diagram glyphs and
+the sparkle as id-less paths. `ShowcaseConnect` uses library icons safely
+because it appears once.
+
+### Subdomain routing — `vercel.json`
+
+**Vercel checks the filesystem before rewrites** (vercel.json docs:
+"precedence is given to the filesystem prior to rewrites being applied"),
+so a rewrite can never take `/` from the home page's `index.html`. On the
+`work.nulyfttech.com` host only:
+
+- `/` **redirects** (307) to `/cortex` — redirects run before the
+  filesystem. Routing Middleware could rewrite `/` instead, but needs
+  `@vercel/functions` and would run on the main site's home page too.
+- `/:product(cortex|fleet-management|nxtdealer|skillwagon|ai-workflow-automation)`
+  rewrites to `/work/:product`.
+
+The main domain is untouched: `nulyfttech.com/cortex` is still a 404. The
+`/work/*` pages exist on the main domain as well; their canonicals point at
+the subdomain. On the subdomain, `showcase.ts` drops `/work` from the
+selector links and pushed URLs, and points every other root-relative link
+(nav, footer, the CTA card, the enquiry buttons' `/contact?product=…`) at
+`https://nulyfttech.com` (`MAIN_ORIGIN`), where those pages live. The subdomain still *serves* `/about` and the rest if asked
+directly — a redirect for that is a deployment decision.
+
+**`has` conditions do not run locally**, not even under `vercel dev`. The
+rules were tested with a small stand-in server that applies `vercel.json`
+to `dist/` in Vercel's documented order (redirects → filesystem →
+rewrites), driven by `curl -H "Host: …"` and by Chrome with
+`--host-resolver-rules="MAP work.nulyfttech.com 127.0.0.1"`. Confirm on a
+real preview with the domain attached before relying on it.
+
+### Testing it
+
+- Playwright from the scratchpad, launched with `channel: "chrome"` — a
+  fresh `npm i playwright` wants a browser build that is not downloaded.
+- **ScrollSmoother defeats Playwright's scroll-into-view.** A click on an
+  element outside the viewport retries forever ("element is outside of the
+  viewport"); move the smoother first (`smoother().scrollTop(y)`).
+- **A test server must send `Content-Type`.** Without it Chrome refuses the
+  module scripts and the page silently runs its no-JS fallback — which
+  passes most checks and proves nothing.
+- **In zsh, never name a loop variable `path`** — it is tied to `PATH`, and
+  every command after it is "not found".
+- Check that the approved panels did not change by diffing each panel's
+  rendered HTML (scope attributes stripped) against a capture taken before
+  the change — that is how the fourth entry, and then SkillWagon, were
+  verified to leave the approved panels byte-identical (SkillWagon's only
+  change to Coming Soon is its number, 04 → 05). Do the same for the approved Coming Soon
+  panel whenever shared panel styles change.
+- `dist/work/*/index.html` is enough for content checks: each route holds
+  all five panels, and the open one is the `data-product-panel` without
+  `hidden`.
+
 ## Case study — LMS / Education SaaS
 
 `src/pages/work/lms-education-saas.astro` — Figma 505:4185, ~9,800px over
@@ -1513,9 +1964,16 @@ spelled "our approch" as drawn; flagged, not fixed.
 
 ## Case study — Automotive Marketplace
 
-`src/pages/work/automotive-marketplace.astro` — Figma 510:5689, ~10,100px over
-eight sections. Copy and geometry in `src/data/caseAuto.ts`. Reached from the
-Studio grid's Automotive Marketplace card. Static; `reveal.ts` only.
+`src/pages/studio/nxtdealer.astro` — Figma 510:5689, ~10,100px over eight
+sections. Copy and geometry in `src/data/caseAuto.ts`. Reached from the
+Studio grid's NxtDealer card. Static; `reveal.ts` only. **The page is
+NxtDealer and lives at `/studio/nxtdealer`** — it was
+`/work/automotive-marketplace`, then `/work/nxtdealer`, which now belongs to
+nuLyft Work (Dec 2026, the user's choice). `astro.config.mjs`
+redirects `/work/automotive-marketplace` here; nothing forwards the old
+`/work/nxtdealer`, which shows nuLyft Work's NxtDealer project instead. Copy
+was corrected by the house copy rules — the "as drawn" typo notes below are
+history.
 
 **The Figma frame is named "AI Powered Recruitment Platform" and that name is
 wrong.** Every word inside it is the bike-dealer marketplace — the hero says
@@ -1575,9 +2033,8 @@ silently corrected.
 
 Three routes, one per capability — `/product-design` (Figma 637:2092),
 `/product-engineering` (646:5614) and `/ai-automation` (647:6301, with the
-AI Agents and Workflow state boards 647:7514 / 647:7155). **Nav, footer
-links and routes are deliberately not wired to them yet** — the user will
-say how; do not touch the header or footer for these pages.
+AI Agents and Workflow state boards 647:7514 / 647:7155). They are in the
+nav's Capabilities menu and the footer's Capabilities column.
 
 | page | data | components | scripts |
 | --- | --- | --- | --- |
@@ -2180,10 +2637,20 @@ instance (`badge-check` appears 17x on the home page today).
 ## Development
 
 ```
-npm run dev       # http://localhost:4321
+npm run dev       # http://localhost:4321 — a background daemon in Astro 7
+npx astro dev --port 3000      # the showcase brief reviews on :3000
+npx astro dev status | logs | stop
 npm run build     # static output to dist/
-npx astro check   # typecheck .astro files
+npx astro check   # typecheck .astro files (there is no ESLint in this repo)
 ```
+
+`npm run dev` returns at once and leaves the server running; stop it with
+`npx astro dev stop`, and read its errors with `npx astro dev logs`.
+
+**The dev server caches a failed import.** Importing a component before its
+file exists makes every page that uses it a 500 ("Could not import"), and
+creating the file afterwards does not clear it. `touch` the importing
+component.
 
 Dev server debugging: in DEV, `window.gsap`, `window.ScrollTrigger`, and
 `window.smoother()` are exposed on the page for console inspection.

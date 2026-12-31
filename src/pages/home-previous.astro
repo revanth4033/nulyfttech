@@ -1,0 +1,44 @@
+---
+/**
+ * The previous home page — /home-previous/
+ *
+ * Kept by request (31 Dec 2026) when the home page moved to its new story:
+ * the redesign of Figma 664:2977 exactly as it stood — the three-slide hero,
+ * About, Craft, Why and Shaping — every component untouched. Linked from
+ * nowhere and marked noindex. It replaces /hero-previous, which held the old
+ * hero alone. (The page before this one is /home-old.)
+ *
+ * It takes the site's current shared styles, so its buttons are the new
+ * flat pills: the same page, not a frozen snapshot.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Nav from "../components/Nav.astro";
+import HomeHero from "../components/sections/HomeHero.astro";
+import HomeAbout from "../components/sections/HomeAbout.astro";
+import HomeCraft from "../components/sections/HomeCraft.astro";
+import HomeWhy from "../components/sections/HomeWhy.astro";
+import HomeShaping from "../components/sections/HomeShaping.astro";
+import CtaFooter from "../components/sections/CtaFooter.astro";
+---
+
+<BaseLayout
+  title="Previous home page | nuLyft"
+  description="The previous version of the nuLyft home page, kept for reference. Not part of the published site."
+>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <Nav slot="overlay" />
+
+  <HomeHero />
+  <HomeAbout />
+  <HomeCraft />
+  <HomeWhy />
+  <HomeShaping />
+  <CtaFooter />
+</BaseLayout>
+
+<script>
+  import "../scripts/reveal.ts";
+  import "../scripts/anchors.ts";
+  import "../scripts/cta-fan.ts";
+  import "../scripts/fit.ts";
+</script>

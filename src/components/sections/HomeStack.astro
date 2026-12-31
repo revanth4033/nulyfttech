@@ -1,0 +1,357 @@
+---
+import Icon from "../ui/Icon.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+import { stack } from "../../data/homeStory";
+import { technology } from "../../data/capAi";
+
+/**
+ * What we build with — "Will it fit our systems?" Redesigned after review
+ * (six boxes of logos read as "too boring"): one product drawn as a stack
+ * of layers on a dark band, top (business apps, where people work) to
+ * bottom (data and infrastructure), with a nuLyft spine down the left — the
+ * mark at its head, a node on every layer — saying the layers are joined
+ * into one solution.
+ *
+ * The logos and groups are the AI & Automation page's (`capAi.ts`
+ * technology), read from there so the two never drift; this file adds only
+ * the order and each layer's role (`stack.layers` in `homeStory.ts`). A
+ * missing group or tile fails the build. The band is dark partly because
+ * six of these logos are drawn in white for that page's dark section.
+ *
+ * Desktop: each layer one row — name and role, then its logos. <= 900 the
+ * logos drop under the name; <= 560 the spine narrows. Static.
+ */
+const iconOf = new Map(technology.tiles.map((t) => [t.name, t.icon]));
+const groupOf = new Map(technology.groups.map((g) => [g.title, g.tiles]));
+const layers = stack.layers.map((l) => {
+  const tiles = groupOf.get(l.group);
+  if (!tiles) throw new Error(`HomeStack: no group "${l.group}" in capAi technology.groups`);
+  return {
+    ...l,
+    tiles: tiles.map((name) => {
+      const icon = iconOf.get(name);
+      if (!icon) throw new Error(`HomeStack: no tile named "${name}" in capAi technology.tiles`);
+      return { name, icon: `icons/ai-tech/${icon}` };
+    }),
+  };
+});
+---
+
+<section class="hst" data-section="home-stack">
+  <div class="hst__inner container">
+    <SectionHeader title={stack.title} body={stack.body} tone="dark" />
+
+    <div class="hst__stack">
+      <div class="hst__spine" aria-hidden="true">
+        <span class="hst__mark">
+          <Icon name="brand/home/hero-mark" width={26} height={19} uid="stack" />
+        </span>
+      </div>
+
+      <p class="hst__lead" data-animate>{stack.spine}</p>
+
+      <ol class="hst__layers">
+        {
+          layers.map((l) => (
+            <li class="hst__layer" data-animate>
+              <span class="hst__node" aria-hidden="true" />
+              <div class="hst__label">
+                <h3 class="hst__name">{l.group}</h3>
+                <p class="hst__role">{l.role}</p>
+              </div>
+              <ul class="hst__tiles">
+                {l.tiles.map((t) => (
+                  <li class="hst__tile">
+                    <span class="hst__logo" aria-hidden="true">
+                      <Icon name={t.icon} size={18} />
+                    </span>
+                    {t.name}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The dark band: the page's dark ground, lit from above by one soft wash
+     and a faint grid that fades out — CSS gradients only, no blur filters. */
+  .hst {
+    position: relative;
+    padding-block: calc(var(--section-y) * 1.5);
+    overflow: hidden;
+    background:
+      radial-gradient(60% 55% at 50% 0%, rgba(131, 77, 251, 0.32), rgba(131, 77, 251, 0) 100%),
+      var(--c-bg-dark);
+  }
+
+  .hst::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(0deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px;
+    mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent);
+    pointer-events: none;
+  }
+
+  .hst__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  /* --- the stack and its spine --------------------------------------------- */
+
+  .hst__stack {
+    position: relative;
+    width: 100%;
+    max-width: 1080px;
+    padding-left: 80px;
+  }
+
+  .hst__spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 56px;
+  }
+
+  /* The line runs from the mark down through every node, fading at its foot. */
+  .hst__spine::after {
+    content: "";
+    position: absolute;
+    left: 27.25px;
+    top: 64px;
+    bottom: 24px;
+    width: 1.5px;
+    background: linear-gradient(180deg, #a184f9 0%, rgba(131, 77, 251, 0.5) 70%, rgba(131, 77, 251, 0) 100%);
+  }
+
+  .hst__mark {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    color: #fff;
+    background: var(--grad-pill);
+    box-shadow:
+      0 0 0 6px rgba(131, 77, 251, 0.16),
+      0 16px 32px -12px rgba(102, 36, 250, 0.7);
+  }
+
+  .hst__lead {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: var(--lh-body);
+    color: var(--c-bg-light);
+  }
+
+  .hst__layers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+    list-style: none;
+  }
+
+  /* One layer: name and role, then its logos, on a faint glass band. */
+  .hst__layer {
+    position: relative;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 16px 20px 16px 24px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, rgba(131, 77, 251, 0.14), rgba(255, 255, 255, 0.03) 60%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  /* The node on the spine, level with the band's middle. */
+  .hst__node {
+    position: absolute;
+    left: -58px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border: 2px solid #a184f9;
+    border-radius: 50%;
+    background: var(--c-bg-dark);
+    box-shadow: 0 0 0 4px rgba(131, 77, 251, 0.18);
+  }
+
+  /* A short tie from the node to its band. */
+  .hst__node::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 3px;
+    width: 46px;
+    border-top: 1.5px dashed rgba(161, 132, 249, 0.5);
+  }
+
+  .hst__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.3px;
+    color: #fff;
+  }
+
+  .hst__role {
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    line-height: 20px;
+    color: rgba(233, 227, 255, 0.6);
+  }
+
+  .hst__tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .hst__tile {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 14px 5px 5px;
+    border-radius: 11px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    color: #ede8ff;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hst__tile:hover {
+      background: rgba(131, 77, 251, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(161, 132, 249, 0.55);
+    }
+  }
+
+  .hst__logo {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #2a1d4d;
+    line-height: 0;
+  }
+
+  .hst__logo :global(.icon) {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* --- <= 900: logos under each layer's name -------------------------------- */
+
+  @media (max-width: 900px) {
+    .hst__inner {
+      gap: 40px;
+    }
+
+    .hst__layer {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding: 18px 18px 18px 20px;
+    }
+
+    .hst__node {
+      top: 30px;
+    }
+  }
+
+  /* --- <= 560: a narrower spine --------------------------------------------- */
+
+  @media (max-width: 560px) {
+    .hst__stack {
+      padding-left: 52px;
+    }
+
+    .hst__spine {
+      width: 40px;
+    }
+
+    .hst__spine::after {
+      left: 19.25px;
+      top: 48px;
+    }
+
+    .hst__mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+    }
+
+    .hst__mark :global(.icon) {
+      width: 20px;
+      height: 15px;
+    }
+
+    .hst__lead {
+      height: 40px;
+      font-size: var(--fs-sm);
+      line-height: 20px;
+    }
+
+    .hst__layers {
+      margin-top: 20px;
+    }
+
+    .hst__node {
+      left: -37px;
+      width: 10px;
+      height: 10px;
+      margin-top: -5px;
+    }
+
+    .hst__node::after {
+      left: 8px;
+      top: 2px;
+      width: 27px;
+    }
+
+    .hst__name {
+      font-size: 17px;
+    }
+
+    .hst__tile {
+      padding-right: 12px;
+      font-size: 13px;
+    }
+
+    .hst__logo {
+      width: 26px;
+      height: 26px;
+    }
+
+    .hst__logo :global(.icon) {
+      width: 16px;
+      height: 16px;
+    }
+  }
+</style>

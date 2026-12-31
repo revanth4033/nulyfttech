@@ -1,15 +1,24 @@
 ---
 /**
- * Home — the redesigned page, Figma 664:2977. The previous home page lives
- * on at /home-old (src/pages/home-old.astro).
+ * Home — first draft of the new story (31 Dec 2026), after the user's review
+ * of boldtech.dev: each section answers one buyer question, in order, and
+ * backs it with something real (`data/homeStory.ts` explains the order and
+ * the rules). The hero is `HomeHeroHub`, with the client logos at its foot.
+ *
+ * The previous page (Figma 664:2977: the three-slide hero, About, Craft, Why,
+ * Shaping) is kept whole at /home-previous. The page before that lives on at
+ * /home-old.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Nav from "../components/Nav.astro";
-import HomeHero from "../components/sections/HomeHero.astro";
-import HomeAbout from "../components/sections/HomeAbout.astro";
-import HomeCraft from "../components/sections/HomeCraft.astro";
-import HomeWhy from "../components/sections/HomeWhy.astro";
-import HomeShaping from "../components/sections/HomeShaping.astro";
+import HomeHeroHub from "../components/sections/HomeHeroHub.astro";
+import HomeWork from "../components/sections/HomeWork.astro";
+import HomeServices from "../components/sections/HomeServices.astro";
+import HomeIndustries from "../components/sections/HomeIndustries.astro";
+import HomeProcess from "../components/sections/HomeProcess.astro";
+import HomeStack from "../components/sections/HomeStack.astro";
+import HomeOwn from "../components/sections/HomeOwn.astro";
+import HomeFaq from "../components/sections/HomeFaq.astro";
 import CtaFooter from "../components/sections/CtaFooter.astro";
 ---
 
@@ -19,11 +28,14 @@ import CtaFooter from "../components/sections/CtaFooter.astro";
 >
   <Nav slot="overlay" />
 
-  <HomeHero />
-  <HomeAbout />
-  <HomeCraft />
-  <HomeWhy />
-  <HomeShaping />
+  <HomeHeroHub />
+  <HomeWork />
+  <HomeServices />
+  <HomeIndustries />
+  <HomeProcess />
+  <HomeStack />
+  <HomeOwn />
+  <HomeFaq />
   <CtaFooter />
 </BaseLayout>
 
@@ -31,5 +43,4 @@ import CtaFooter from "../components/sections/CtaFooter.astro";
   import "../scripts/reveal.ts";
   import "../scripts/anchors.ts";
   import "../scripts/cta-fan.ts";
-  import "../scripts/fit.ts";
 </script>

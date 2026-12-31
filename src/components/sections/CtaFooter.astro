@@ -84,7 +84,7 @@ const contact = [
       <div class="cta__action" data-animate>
         <a class="cta__btn" href="/contact">
           <span class="cta__btn-label">{button}</span>
-          <span class="cta__btn-arrow"><Icon name="icons/arrow-cta" width={33.2} height={33.2} /></span>
+          <span class="cta__btn-arrow"><Icon name="icons/arrow-line" size={16} /></span>
         </a>
       </div>
     </div>
@@ -276,18 +276,19 @@ const contact = [
     color: var(--c-eyebrow-text-dark);
   }
 
-  /* Figma tilts the pill and counter-rotates the arrow so it stays level. */
+  /* Flat and level, the same as `PillButton` (see there, 31 Dec 2026): one
+     purple, no shadow, no tilt, a line arrow in the label's colour. Deeper
+     on hover with the arrow stepping right, darkest when pressed. It sits on
+     the dark card, so the focus ring is the light lavender, not the accent. */
   .cta__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     height: 48px;
-    padding: 8px 16px;
+    padding: 8px 24px;
     border-radius: 9999px;
-    background: var(--c-accent);
-    box-shadow: inset 0 4px 4px rgba(0, 0, 0, 0.25);
-    rotate: var(--tilt);
+    background-color: #6d2efa;
     font-family: var(--font-sans);
     font-weight: 500;
     font-size: var(--fs-body);
@@ -295,46 +296,20 @@ const contact = [
     color: #fff;
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  .cta__btn-arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20.226px;
-    height: 20.226px;
-    rotate: calc(var(--tilt) * -1);
-    line-height: 0;
-  }
-
-  .cta__btn-arrow :global(svg) {
-    /* The badge art carries its own glow bleed either side of the 20px mark. */
-    width: 33.2px;
-    height: 33.2px;
-    max-width: none;
-  }
-
-  /* The same states as `PillButton` (see there): deeper purple and a glow on
-     hover with the arrow stepping right, the darkest purple pressed in on
-     click, an accent ring for keyboard focus. It sits on the dark card, so
-     the ring is the light lavender rather than the accent. */
-  .cta__btn {
     transition:
       background-color var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-fast) var(--ease-out),
       scale 0.15s var(--ease-out);
   }
 
   .cta__btn-arrow {
+    display: flex;
+    line-height: 0;
     transition: translate var(--dur-fast) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .cta__btn:hover {
-      background-color: #6c2cfa;
-      box-shadow:
-        inset 0 4px 4px rgba(0, 0, 0, 0.25),
-        0 10px 24px -8px rgba(131, 77, 251, 0.7);
+      background-color: #5a14f4;
     }
 
     .cta__btn:hover .cta__btn-arrow {
@@ -343,8 +318,7 @@ const contact = [
   }
 
   .cta__btn:active {
-    background-color: #5a14f4;
-    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.38);
+    background-color: #4e05ef;
     /* `scale`: the reveal leaves an inline transform on this button. */
     scale: 0.97;
     transition-duration: 0.08s;
@@ -615,6 +589,18 @@ const contact = [
     .cta__title {
       font-size: 28px;
       line-height: 36px;
+    }
+
+    /* A fixed 438 brand beside the three link columns ran the footer 41px
+       past the viewport at 901-940, on every page. It gives way instead. */
+    .foot__brand {
+      flex: 0 1 438px;
+      width: auto;
+      min-width: 0;
+    }
+
+    .foot__top {
+      gap: 48px;
     }
   }
 

@@ -1,0 +1,722 @@
+---
+import PillButton from "../ui/PillButton.astro";
+import Icon from "../ui/Icon.astro";
+import { heroHub as hero } from "../../data/home";
+
+const { challenges, solutions } = hero;
+
+/**
+ * Home hero (since 31 Dec 2026) — one message over one picture.
+ *
+ * Explored at /hero-exploration and moved here at the user's request; the
+ * three-slide hero it replaced is `HomeHero.astro`, kept untouched and shown
+ * on /home-previous. Copy in `heroHub` in `data/home.ts`.
+ *
+ * The picture follows a dark reference the user supplied, for layout only,
+ * re-coloured for a light page: the nuLyft mark in a gradient tile at the
+ * centre, ringed, over faint rays; the business's challenges on the left
+ * (white cards, dashed lines coming in) and what nuLyft builds on the right
+ * (accent cards, solid lines going out, each a link to its capability page).
+ * Row n on the left is answered by row n on the right. Static — any motion
+ * is the user's to describe first.
+ *
+ * The connectors are drawn by the script below from the laid-out boxes and
+ * redrawn on resize, so they follow the cards at any width. Every piece of
+ * decoration (rays, glow, rings) hangs off the hub, so it stays centred on
+ * the mark when the layout stacks below 1180.
+ */
+---
+
+<section class="hhub" data-section="home-hero">
+  <div class="hhub__inner container">
+    <div class="hhub__head">
+      <h1 class="hhub__title" data-animate>
+        {hero.title.map((line) => <span>{line} </span>)}
+      </h1>
+
+      <p class="hhub__body" data-animate>{hero.body}</p>
+    </div>
+
+    <div class="hhub__map" data-animate data-hhub-map>
+      <svg class="hhub__links" data-hhub-links aria-hidden="true" focusable="false"></svg>
+
+      <div class="hhub__side hhub__side--in">
+        <p class="hhub__label">{challenges.title}</p>
+        <ul class="hhub__cards">
+          {
+            challenges.items.map((text) => (
+              <li class="hhub__card hhub__card--in" data-hhub-in>
+                <span class="hhub__dot" aria-hidden="true" />
+                {text}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="hhub__hub" aria-hidden="true">
+        <span class="hhub__rays" />
+        <span class="hhub__glow" />
+        <span class="hhub__ring hhub__ring--outer" />
+        <span class="hhub__ring hhub__ring--inner" />
+        <span class="hhub__tile" data-hhub-tile>
+          <Icon name="brand/home/hero-mark" width={46} height={34} />
+        </span>
+      </div>
+
+      <div class="hhub__side hhub__side--out">
+        <p class="hhub__label">{solutions.title}</p>
+        <ul class="hhub__cards">
+          {
+            solutions.items.map((s) => (
+              <li>
+                <a class="hhub__card hhub__card--out" href={s.href} data-hhub-out>
+                  <Icon name="icons/home/circle-check" size={20} />
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="hhub__actions" data-animate>
+      <PillButton href={hero.primary.href} arrow={20}>{hero.primary.label}</PillButton>
+      <PillButton href={hero.secondary.href} variant="outline">{hero.secondary.label}</PillButton>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .hhub {
+    position: relative;
+    padding-bottom: var(--section-y);
+    background: var(--c-bg-light);
+    /* The rays run far past the column; never let them scroll the page. */
+    overflow-x: clip;
+  }
+
+  .hhub__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    /* The floating nav card ends at 120; the live hero starts its copy at 201. */
+    padding-top: 176px;
+  }
+
+  /* --- the message -------------------------------------------------------- */
+
+  .hhub__head {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .hhub__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 48px;
+    line-height: 1.14;
+    letter-spacing: -1.6px;
+    color: var(--c-heading);
+    /* Two sentences, two lines: the spans break, nothing balances. */
+    text-wrap: wrap;
+  }
+
+  .hhub__title span {
+    display: block;
+  }
+
+  .hhub__body {
+    max-width: 700px;
+    font-size: 17px;
+    line-height: 27px;
+    letter-spacing: -0.17px;
+    color: var(--c-muted);
+  }
+
+  .hhub__actions {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  /* --- the picture -------------------------------------------------------- */
+
+  .hhub__map {
+    --hhub-in: #a98af8; /* challenge lines: lighter, dashed */
+    --hhub-out: var(--c-accent); /* solution lines: the accent, solid */
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    /* The middle keeps 320 for the mark and its lines; the sides give way. */
+    grid-template-columns: minmax(0, 320px) minmax(320px, 1fr) minmax(0, 320px);
+    align-items: center;
+    /* The outer ring's height: the picture is exactly as tall as its art. */
+    height: 300px;
+    /* Room to breathe: 40 + 40 from the copy above, 40 + 24 to the buttons. */
+    margin-block: 40px 24px;
+  }
+
+  /* Over the cards, so a port sits whole on a card's edge. */
+  .hhub__links {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .hhub__links :global(.hhub__line) {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .hhub__links :global(.hhub__line--in) {
+    stroke: var(--hhub-in);
+    stroke-dasharray: 5 6;
+  }
+
+  .hhub__links :global(.hhub__line--out) {
+    stroke: var(--hhub-out);
+  }
+
+  /* A port where a line meets a card, a joint where a branch meets the trunk. */
+  .hhub__links :global(.hhub__port) {
+    fill: #fff;
+    stroke-width: 1.5;
+  }
+
+  .hhub__links :global(.hhub__port--in) {
+    stroke: var(--hhub-in);
+  }
+
+  .hhub__links :global(.hhub__port--out) {
+    stroke: var(--hhub-out);
+  }
+
+  .hhub__links :global(.hhub__joint--in) {
+    fill: var(--hhub-in);
+  }
+
+  .hhub__links :global(.hhub__joint--out) {
+    fill: var(--hhub-out);
+  }
+
+  /* --- the two sides ---- */
+
+  .hhub__side {
+    position: relative;
+    z-index: 3;
+  }
+
+  .hhub__label {
+    position: absolute;
+    bottom: calc(100% + 20px);
+    left: 0;
+    right: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.3px;
+    text-align: center;
+    color: var(--c-heading);
+  }
+
+  .hhub__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* The middle row stands out from the other two, away from the mark, as the
+     reference staggers it; the lines take up the difference. */
+  .hhub__card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: calc(100% - 36px);
+    min-height: 58px;
+    padding: 10px 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: -0.2px;
+  }
+
+  .hhub__side--in .hhub__card {
+    margin-left: auto;
+  }
+
+  .hhub__side--in .hhub__card:nth-child(2) {
+    margin-left: 0;
+  }
+
+  .hhub__side--out li:nth-child(2) .hhub__card {
+    margin-left: auto;
+  }
+
+  .hhub__card--in {
+    color: var(--c-heading);
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow:
+      inset 0 0 0 1px var(--c-eyebrow-border),
+      0 8px 20px -10px rgba(24, 16, 43, 0.12);
+  }
+
+  /* An open point: a ring with a dot, in the line's own colour. */
+  .hhub__dot {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--hhub-in);
+  }
+
+  .hhub__dot::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: var(--c-accent);
+  }
+
+  /* The names are short; centred, they do not leave a hole at the right. */
+  .hhub__card--out {
+    position: relative;
+    isolation: isolate;
+    justify-content: center;
+    color: #fff;
+    background: var(--grad-pill);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 14px 28px -14px rgba(102, 36, 250, 0.6);
+    transition: box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  /* A gradient cannot transition, so the deeper hover fill is a layer. */
+  .hhub__card--out::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(100deg, #7437fb 0%, #5a14f4 100%);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .hhub__card--out:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hhub__card--out:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 18px 32px -14px rgba(90, 20, 244, 0.7);
+    }
+
+    .hhub__card--out:hover::before {
+      opacity: 1;
+    }
+  }
+
+  /* --- the hub: the mark, and everything that hangs off it ---- */
+
+  /* No z-index here: the rings sit under the lines and the tile over them,
+     so each takes its own place in the picture's stacking context. */
+  .hhub__hub {
+    position: relative;
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+  }
+
+  .hhub__rays,
+  .hhub__glow,
+  .hhub__ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  /* Fine lines fanning out from the mark, fading long before any edge. */
+  .hhub__rays {
+    z-index: 0;
+    width: 1500px;
+    height: 720px;
+    background: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(131, 77, 251, 0.1) 0deg 0.3deg,
+      transparent 0.3deg 6deg
+    );
+    -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
+  }
+
+  .hhub__glow {
+    z-index: 0;
+    width: 560px;
+    height: 400px;
+    background: radial-gradient(
+      closest-side,
+      rgba(166, 128, 255, 0.22),
+      rgba(220, 205, 254, 0.16) 55%,
+      rgba(245, 243, 255, 0) 100%
+    );
+  }
+
+  .hhub__ring {
+    z-index: 1;
+    border-radius: 50%;
+  }
+
+  .hhub__ring--outer {
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 100%);
+    box-shadow: inset 0 0 0 1px rgba(131, 77, 251, 0.14);
+  }
+
+  .hhub__ring--inner {
+    width: 196px;
+    height: 196px;
+    border: 1.5px dashed rgba(131, 77, 251, 0.3);
+  }
+
+  .hhub__tile {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+    color: #fff;
+    background: linear-gradient(150deg, #9d74ff 0%, #834dfb 45%, #6a2bf5 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.4),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 0 0 8px rgba(131, 77, 251, 0.06),
+      0 0 0 9px rgba(131, 77, 251, 0.1),
+      0 16px 32px -14px rgba(102, 36, 250, 0.45);
+  }
+
+  /* A soft sheen from the top-left, as the light falls on the cards. */
+  .hhub__tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 24% 14%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 58%);
+  }
+
+  .hhub__tile :global(.icon) {
+    position: relative;
+    line-height: 0;
+  }
+
+  /* --- narrower ---------------------------------------------------------- */
+
+  @media (max-width: 1240px) {
+    .hhub__inner {
+      padding-top: 152px;
+    }
+
+    .hhub__title {
+      font-size: 42px;
+      letter-spacing: -1.3px;
+    }
+  }
+
+  /* Under 1240 the middle column narrows towards its 320; the rings step
+     down with it so they stay clear of the cards. */
+  @media (max-width: 1240px) {
+    .hhub__ring--outer {
+      width: 280px;
+      height: 280px;
+    }
+
+    .hhub__ring--inner {
+      width: 184px;
+      height: 184px;
+    }
+  }
+
+  /* --- < 1180: the picture stacks — challenges, the mark, what we build --- */
+
+  @media (max-width: 1179px) {
+    .hhub__map {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 72px;
+      height: auto;
+      margin-block: 24px 16px;
+    }
+
+    .hhub__side {
+      width: min(100%, 420px);
+    }
+
+    .hhub__label {
+      position: static;
+      margin-bottom: 14px;
+    }
+
+    .hhub__card,
+    .hhub__side--in .hhub__card,
+    .hhub__side--in .hhub__card:nth-child(2),
+    .hhub__side--out li:nth-child(2) .hhub__card {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .hhub__ring--outer {
+      width: 220px;
+      height: 220px;
+    }
+
+    .hhub__ring--inner {
+      width: 160px;
+      height: 160px;
+    }
+
+    .hhub__rays {
+      width: 900px;
+      height: 900px;
+    }
+
+    .hhub__glow {
+      width: 420px;
+      height: 420px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hhub__inner {
+      padding-top: 128px;
+    }
+
+    .hhub__title {
+      font-size: 34px;
+      letter-spacing: -1px;
+    }
+
+    .hhub__body {
+      max-width: 600px;
+      font-size: var(--fs-body);
+      line-height: var(--lh-body);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hhub__inner {
+      gap: 32px;
+      padding-top: 100px;
+    }
+
+    .hhub__head {
+      gap: 16px;
+    }
+
+    .hhub__actions {
+      gap: 10px;
+    }
+
+    .hhub__actions :global(.pill) {
+      height: 44px;
+      padding-inline: 18px;
+      font-size: 15px;
+    }
+
+    .hhub__title {
+      font-size: 27px;
+      line-height: 1.2;
+      letter-spacing: -0.7px;
+    }
+
+    .hhub__title span {
+      display: inline;
+    }
+
+    .hhub__body {
+      font-size: 15px;
+    }
+
+    .hhub__map {
+      gap: 60px;
+    }
+
+    .hhub__card {
+      min-height: 52px;
+      font-size: 14px;
+    }
+
+    .hhub__label {
+      font-size: 17px;
+    }
+
+    .hhub__hub,
+    .hhub__tile {
+      width: 84px;
+      height: 84px;
+    }
+
+    .hhub__tile {
+      border-radius: 22px;
+    }
+
+    .hhub__tile :global(.icon) {
+      --icon-w: 40px !important;
+      --icon-h: 29px !important;
+    }
+
+    .hhub__ring--outer {
+      width: 196px;
+      height: 196px;
+    }
+
+    .hhub__ring--inner {
+      width: 144px;
+      height: 144px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .hhub__title {
+      font-size: 24px;
+      letter-spacing: -0.6px;
+    }
+  }
+</style>
+
+<script>
+  /*
+   * The connectors, drawn from the laid-out boxes.
+   *
+   * Desktop: on each side a trunk runs along the mark's centre line from the
+   * middle card to the tile, and the top and bottom cards branch into it with
+   * rounded elbows (a joint dot where they meet). Stacked: one line from the
+   * challenges down into the mark, and one from the mark down to what we
+   * build. Positions are taken relative to the picture, so the reveal's
+   * translate on it moves everything together. Not motion — drawn under
+   * reduced motion too.
+   */
+  const NS = "http://www.w3.org/2000/svg";
+  const R = 10; // elbow radius
+
+  const map = document.querySelector<HTMLElement>("[data-hhub-map]");
+  const svg = map?.querySelector<SVGSVGElement>("[data-hhub-links]");
+  const tile = map?.querySelector<HTMLElement>("[data-hhub-tile]");
+
+  if (map && svg && tile) {
+    const ins = Array.from(map.querySelectorAll<HTMLElement>("[data-hhub-in]"));
+    const outs = Array.from(map.querySelectorAll<HTMLElement>("[data-hhub-out]"));
+    const stacked = window.matchMedia("(max-width: 1179px)");
+
+    const el = (name: string, attrs: Record<string, string | number>) => {
+      const node = document.createElementNS(NS, name);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      svg.appendChild(node);
+      return node;
+    };
+    const line = (d: string, side: "in" | "out") => el("path", { d, class: `hhub__line hhub__line--${side}` });
+    const port = (x: number, y: number, side: "in" | "out") =>
+      el("circle", { cx: x, cy: y, r: 3.5, class: `hhub__port hhub__port--${side}` });
+    const joint = (x: number, y: number, side: "in" | "out") =>
+      el("circle", { cx: x, cy: y, r: 3, class: `hhub__joint hhub__joint--${side}` });
+
+    const draw = () => {
+      const m = map.getBoundingClientRect();
+      const box = (n: Element) => {
+        const r = n.getBoundingClientRect();
+        return { l: r.left - m.left, r: r.right - m.left, t: r.top - m.top, b: r.bottom - m.top, w: r.width, h: r.height };
+      };
+      svg.replaceChildren();
+      svg.setAttribute("viewBox", `0 0 ${m.width} ${m.height}`);
+
+      const t = box(tile);
+      const cx = t.l + t.w / 2;
+      const cy = t.t + t.h / 2;
+
+      if (stacked.matches) {
+        const lastIn = box(ins[ins.length - 1]);
+        const firstOutLabel = box(outs[0].closest(".hhub__side")!.querySelector(".hhub__label")!);
+        line(`M${cx} ${lastIn.b} V${t.t}`, "in");
+        port(cx, lastIn.b, "in");
+        line(`M${cx} ${t.b} V${firstOutLabel.t - 10}`, "out");
+        port(cx, firstOutLabel.t - 10, "out");
+        return;
+      }
+
+      // Left: challenges in.
+      {
+        const c = ins.map(box);
+        const end = t.l;
+        const mid = c[1];
+        line(`M${mid.r} ${cy} H${end}`, "in");
+        port(mid.r, cy, "in");
+        [
+          [c[0], 0.55],
+          [c[2], 0.3],
+        ].forEach(([b, f]) => {
+          const card = b as ReturnType<typeof box>;
+          const sy = card.t + card.h / 2;
+          const ex = card.r + (end - card.r) * (f as number);
+          const dir = sy < cy ? 1 : -1;
+          line(`M${card.r} ${sy} H${ex - R} Q${ex} ${sy} ${ex} ${sy + dir * R} V${cy}`, "in");
+          port(card.r, sy, "in");
+          joint(ex, cy, "in");
+        });
+      }
+
+      // Right: what we build, out.
+      {
+        const c = outs.map(box);
+        const start = t.r;
+        const mid = c[1];
+        line(`M${start} ${cy} H${mid.l}`, "out");
+        port(mid.l, cy, "out");
+        [
+          [c[0], 0.45],
+          [c[2], 0.7],
+        ].forEach(([b, f]) => {
+          const card = b as ReturnType<typeof box>;
+          const sy = card.t + card.h / 2;
+          const ex = start + (card.l - start) * (f as number);
+          const dir = sy < cy ? -1 : 1;
+          line(`M${ex} ${cy} V${sy - dir * R} Q${ex} ${sy} ${ex + R} ${sy} H${card.l}`, "out");
+          port(card.l, sy, "out");
+          joint(ex, cy, "out");
+        });
+      }
+    };
+
+    draw();
+    document.fonts?.ready.then(draw);
+    new ResizeObserver(draw).observe(map);
+    stacked.addEventListener("change", draw);
+  }
+</script>

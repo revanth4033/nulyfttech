@@ -1,0 +1,797 @@
+---
+import Icon from "../ui/Icon.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+import HomeWindow from "./HomeWindow.astro";
+import { industries } from "../../data/homeStory";
+import { productPath } from "../../data/products";
+import { glyphs, sparkle } from "../showcase/glyphs";
+
+/**
+ * Industries we've built for — "Is this for a business like mine?" Each
+ * industry is shown by a fragment of the platform nuLyft built in it, so the
+ * list is evidence, not a wish list (the first draft's icon cards were
+ * rejected as a generic template):
+ *
+ *   Recruitment & HR      a candidate shortlisted, skills matched, resume
+ *                         read by AI (Cortex)
+ *   Automotive retail     a vehicle listing with Generate reel and its
+ *                         marketplace switch (NxtDealer)
+ *   Fleet & logistics     a vehicle on its route, moving, ignition on (Fleet)
+ *   Education & learning  a course in progress, Continue learning (SkillWagon)
+ *
+ * Labels are the platforms' own UI words and sample data (the Hunter 350 and
+ * the React course are on their screens); no figures. Live DOM, aria-hidden
+ * — the name and project under each carry the meaning. Static.
+ *
+ * Third review: it must not look like What we do above it, so it is not
+ * cards. A full-width strip split into columns by hairlines — copy on top
+ * (number, industry, project and category, link), and under it each
+ * platform's window (`HomeWindow`, titled with its own screen name)
+ * as a whole card on the copy's left edge, with the same space under it,
+ * all on one baseline. Copy-over-picture is
+ * the reverse of What we do; the window lifts a little on hover.
+ *
+ * The strip runs edge to edge and its columns scroll sideways, so adding an
+ * industry needs no layout change (by request): from 1240 four columns
+ * fill the content width exactly; narrower, columns hold 280px and the
+ * strip scrolls, snapping to a column, with the next one peeking in.
+ * Arrows under it appear only when it overflows (script below).
+ */
+const svg = (paths: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const g = {
+  person: svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+  check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  // A two-wheeler, not the showcase's car: NxtDealer's dealers sell bikes.
+  bike: svg('<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 10 10h5l3.5 6M10 10 8.5 7H6M15 10l1.2-3h2.6"/>'),
+  ignition: svg(glyphs.ignition),
+  play: svg('<path d="M8 5.5v13l10-6.5Z" fill="currentColor"/>'),
+  sparkle: `<svg viewBox="0 0 10 10" aria-hidden="true">${sparkle}</svg>`,
+};
+---
+
+<section class="hin" data-section="home-industries">
+  <div class="hin__inner container">
+    <SectionHeader title={industries.title} body={industries.body} />
+  </div>
+
+  <div class="hin__strip">
+    <ul class="hin__track" id="hin-track" aria-label="Industries">
+      {
+        industries.items.map((it, i) => (
+          <li class="hin__col" data-animate>
+            <div class="hin__copy">
+              <span class="hin__num">{String(i + 1).padStart(2, "0")}</span>
+              <h3 class="hin__name">{it.name}</h3>
+              <p class="hin__work">
+                <b>{it.project}</b>
+                <span>{it.work}</span>
+              </p>
+              <a class="hin__link" href={productPath(it.slug)}>
+                See the project
+                <Icon name="icons/arrow-line" size={16} />
+              </a>
+            </div>
+
+            <div class="hin__view" aria-hidden="true">
+              <HomeWindow title={it.window} class="hin__win">
+              <div class:list={["ui", `ui--${it.art}`]}>
+                {it.art === "recruitment" && (
+                  <>
+                    <div class="ui__row">
+                      <span class="r-avatar" set:html={g.person} />
+                      <span class="ui__lines">
+                        <i class="ui__line ui__line--dark" style="width:72px" />
+                        <i class="ui__line" style="width:48px" />
+                      </span>
+                      <span class="ui__pill">Shortlisted</span>
+                    </div>
+                    <p class="ui__label">Skills matched</p>
+                    <div class="r-skills">
+                      <span><i set:html={g.check} />Figma</span>
+                      <span><i set:html={g.check} />UX research</span>
+                      <span><i set:html={g.check} />Prototyping</span>
+                    </div>
+                    <p class="ui__ai"><i set:html={g.sparkle} />Resume analysed by AI</p>
+                  </>
+                )}
+
+                {it.art === "automotive" && (
+                  <>
+                    <div class="ui__row">
+                      <span class="v-thumb" set:html={g.bike} />
+                      <span class="v-name">
+                        <b>Royal Enfield</b>
+                        <small>Hunter 350</small>
+                      </span>
+                    </div>
+                    <div class="v-actions">
+                      <span class="ui__btn"><i set:html={g.sparkle} />Generate reel</span>
+                      <span class="v-toggle">
+                        <i />
+                        Marketplace
+                      </span>
+                    </div>
+                    <p class="ui__label">Reel ready to share</p>
+                    <div class="v-reel"><i /><i /><i /></div>
+                  </>
+                )}
+
+                {it.art === "fleet" && (
+                  <>
+                    <div class="f-map">
+                      <svg viewBox="0 0 188 84" preserveAspectRatio="none">
+                        <path class="f-road" d="M-4 60 L192 22" />
+                        <path class="f-road" d="M58 -4 L82 88" />
+                        <path class="f-route" d="M20 70 C 44 66 52 44 74 42 S 116 46 128 30 S 152 18 164 20" />
+                        <circle class="f-start" cx="20" cy="70" r="3.5" />
+                      </svg>
+                      <span class="f-pin" />
+                    </div>
+                    <div class="f-status">
+                      <span><i class="f-dot" />Moving</span>
+                      <span><i class="f-ico" set:html={g.ignition} />Ignition on</span>
+                    </div>
+                  </>
+                )}
+
+                {it.art === "education" && (
+                  <>
+                    <span class="ui__pill">In progress</span>
+                    <p class="c-title">Advanced React</p>
+                    <p class="c-sub">Module 4 · Advanced hooks</p>
+                    <div class="c-track"><i /></div>
+                    <span class="ui__btn c-btn"><i set:html={g.play} />Continue learning</span>
+                  </>
+                )}
+              </div>
+              </HomeWindow>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="hin__nav container" hidden>
+    <button class="hin__btn hin__btn--prev" type="button" aria-controls="hin-track" aria-label="Previous industries">
+      <Icon name="icons/arrow-line" size={18} />
+    </button>
+    <button class="hin__btn" type="button" aria-controls="hin-track" aria-label="Next industries">
+      <Icon name="icons/arrow-line" size={18} />
+    </button>
+  </div>
+</section>
+
+<script>
+  // The strip scrolls sideways once the industries outgrow it. A swipe does
+  // it on touch; on desktop, where ScrollSmoother's normalizeScroll eats
+  // sideways wheel scrolling, the arrows do — shown only when there is
+  // more to see. Outside registerSection on purpose: this is navigation,
+  // not motion, and must work under reduced motion too.
+  const track = document.querySelector<HTMLElement>(".hin__track");
+  const nav = document.querySelector<HTMLElement>(".hin__nav");
+  if (track && nav) {
+    const [prev, next] = nav.querySelectorAll<HTMLButtonElement>(".hin__btn");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      nav.hidden = max <= 1;
+      prev.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft >= max - 1;
+    };
+    // One step is as many whole columns as are fully in view.
+    const step = (dir: number) => {
+      const col = track.querySelector<HTMLElement>(".hin__col");
+      const w = col ? col.getBoundingClientRect().width : track.clientWidth;
+      const n = Math.max(1, Math.floor((track.clientWidth - 1) / w));
+      track.scrollBy({ left: dir * n * w, behavior: still.matches ? "auto" : "smooth" });
+    };
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    track.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    new MutationObserver(update).observe(track, { childList: true });
+    update();
+  }
+</script>
+
+<style>
+  .hin {
+    padding-block: var(--section-y);
+  }
+
+  .hin__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+  }
+
+  /* --- the strip: edge to edge, columns scroll sideways --------------------- */
+
+  .hin__strip {
+    position: relative;
+    margin-top: 48px;
+    border-block: 1px solid #e6dcfe;
+    background: linear-gradient(180deg, #fff 0%, #fff 38%, #f3edff 100%);
+  }
+
+  /* The floor the windows stand on: one faint grid along the whole strip. */
+  .hin__strip::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 220px;
+    background:
+      linear-gradient(90deg, rgba(205, 188, 252, 0.5) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(0deg, rgba(205, 188, 252, 0.5) 1px, transparent 1px) 0 100% / 24px 24px;
+    mask-image: linear-gradient(180deg, transparent, #000 70%);
+    pointer-events: none;
+  }
+
+  /* The inset lines the first column up with the content column; flex-basis
+     percentages resolve against the content box, so 25% is a quarter of it. */
+  .hin__track {
+    --inset: max(var(--gutter), calc((100% - 1240px) / 2));
+    position: relative;
+    display: flex;
+    padding-inline: var(--inset);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  .hin__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hin__col {
+    display: flex;
+    flex: 0 0 max(25%, 280px);
+    flex-direction: column;
+    min-width: 0;
+    border-inline-end: 1px solid #e6dcfe;
+    scroll-snap-align: start;
+  }
+
+  .hin__col:first-child {
+    border-inline-start: 1px solid #e6dcfe;
+  }
+
+  /* The window is a whole card now, set on the copy's left edge and as wide
+     as the copy column, with the copy's padding below it too. The view takes
+     the column's spare height, so every window is the height of the tallest. */
+  .hin__view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0 28px 28px;
+  }
+
+  .hin__view :global(.hin__win) {
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1px #e3d9fc,
+      0 16px 32px -22px rgba(24, 16, 43, 0.3);
+    transition: translate 0.35s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hin__col:hover :global(.hin__win) {
+      translate: 0 -6px;
+    }
+  }
+
+  /* --- arrows, only when the strip overflows -------------------------------- */
+
+  .hin__nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .hin__nav[hidden] {
+    display: none;
+  }
+
+  .hin__btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    color: #6624fa;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1px #d9cafd;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .hin__btn--prev :global(.icon) {
+    rotate: 180deg;
+  }
+
+  .hin__btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hin__btn:not(:disabled):hover {
+      background: var(--c-accent-tint);
+    }
+  }
+
+  .hin__btn:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+  }
+
+  /* One fragment of the platform's interface: the window's body. */
+  .ui {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+    font-family: var(--font-sans);
+    color: var(--c-heading);
+  }
+
+  .ui :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ui__row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+  }
+
+  .ui__lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ui__line {
+    display: block;
+    height: 5px;
+    border-radius: 3px;
+    background: #e4dfee;
+  }
+
+  .ui__line--dark {
+    height: 6px;
+    background: #2a2140;
+  }
+
+  .ui__pill {
+    flex: none;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 14px;
+    color: #6624fa;
+    background: var(--c-accent-tint);
+  }
+
+  .ui__label {
+    margin-top: 12px;
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 12px;
+    color: var(--c-muted);
+  }
+
+  .ui__ai {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid #f0ebfb;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+    color: #6624fa;
+  }
+
+  .ui__ai i {
+    width: 10px;
+    height: 10px;
+    color: #834dfb;
+  }
+
+  .ui__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 12px;
+    white-space: nowrap;
+    color: #fff;
+    background: #6d2efa;
+  }
+
+  .ui__btn i {
+    width: 10px;
+    height: 10px;
+  }
+
+  /* Recruitment */
+
+  .r-avatar {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+    border-radius: 50%;
+    color: #6624fa;
+    background: var(--c-accent-tint);
+  }
+
+  .r-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .r-skills span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px 3px 5px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+    color: var(--c-ink);
+    background: #f7f4ff;
+    box-shadow: inset 0 0 0 1px #ebe3ff;
+  }
+
+  .r-skills i {
+    width: 10px;
+    height: 10px;
+    color: #834dfb;
+  }
+
+  .r-skills :global(svg) {
+    stroke-width: 3;
+  }
+
+  /* Automotive */
+
+  .v-thumb {
+    flex: none;
+    width: 52px;
+    height: 40px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    color: #6624fa;
+    background: linear-gradient(135deg, #ebe2ff, #f7f4ff);
+  }
+
+  .v-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .v-name b {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 14px;
+  }
+
+  .v-name small {
+    font-size: 10px;
+    line-height: 12px;
+    color: var(--c-muted);
+  }
+
+  .v-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .v-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--c-muted);
+  }
+
+  .v-toggle i {
+    position: relative;
+    width: 22px;
+    height: 12px;
+    border-radius: 6px;
+    background: #834dfb;
+  }
+
+  .v-toggle i::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .v-reel {
+    display: flex;
+    gap: 5px;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .v-reel i {
+    flex: 1;
+    height: 30px;
+    border-radius: 6px;
+    background: linear-gradient(160deg, #2a2140, #5b3fb0);
+  }
+
+  .v-reel i:nth-child(2) {
+    background: linear-gradient(160deg, #5b3fb0, #a184f9);
+  }
+
+  .v-reel i:nth-child(3) {
+    background: linear-gradient(160deg, #a184f9, #e6dcff);
+  }
+
+  /* Fleet */
+
+  .f-map {
+    position: relative;
+    width: 100%;
+    height: 84px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #eef0f5;
+  }
+
+  .f-road {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 7;
+  }
+
+  .f-route {
+    fill: none;
+    stroke: #834dfb;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .f-start {
+    fill: #fff;
+    stroke: #834dfb;
+    stroke-width: 2;
+  }
+
+  /* The vehicle: a filled marker at the head of the route. */
+  .f-pin {
+    position: absolute;
+    left: calc(164 / 188 * 100% - 9px);
+    top: calc(20 / 84 * 100% - 9px);
+    width: 18px;
+    height: 18px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #6d2efa;
+    box-shadow:
+      0 0 0 5px rgba(131, 77, 251, 0.2),
+      0 4px 8px rgba(24, 16, 43, 0.2);
+  }
+
+  .f-status {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .f-status span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+    color: var(--c-ink);
+    background: #f7f4ff;
+    box-shadow: inset 0 0 0 1px #ebe3ff;
+  }
+
+  .f-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+  }
+
+  .f-ico {
+    width: 11px;
+    height: 11px;
+    color: #6624fa;
+  }
+
+  /* Education */
+
+  .c-title {
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+
+  .c-sub {
+    margin-top: 2px;
+    font-size: 10px;
+    line-height: 13px;
+    color: var(--c-muted);
+  }
+
+  .c-track {
+    width: 100%;
+    height: 5px;
+    margin-top: 12px;
+    border-radius: 3px;
+    background: #ece6fb;
+  }
+
+  .c-track i {
+    display: block;
+    width: 55%;
+    height: 100%;
+    border-radius: inherit;
+    background: #834dfb;
+  }
+
+  .c-btn {
+    margin-top: 12px;
+  }
+
+  .c-btn i {
+    width: 9px;
+    height: 9px;
+  }
+
+  /* --- copy -------------------------------------------------------------- */
+
+  .hin__copy {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 28px 28px;
+  }
+
+  .hin__num {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+    color: #6624fa;
+  }
+
+  .hin__name {
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-md);
+    line-height: 28px;
+    letter-spacing: -0.4px;
+    color: var(--c-heading);
+  }
+
+  /* Always two lines, the same in every column: the project, then what it is. */
+  .hin__work {
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+    font-size: var(--fs-sm);
+    line-height: 20px;
+    color: var(--c-muted);
+  }
+
+  .hin__work b {
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  .hin__link {
+    display: inline-flex;
+    margin-top: 18px;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 22px;
+    color: #6624fa;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+
+  .hin__link :global(.icon) {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hin__link:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .hin__link:hover :global(.icon) {
+      translate: 3px 0;
+    }
+  }
+
+  .hin__link:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* --- responsive ----------------------------------------------------------- */
+
+  @media (max-width: 900px) {
+    .hin__strip {
+      margin-top: 40px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hin__copy {
+      padding: 22px 22px 22px;
+    }
+
+    .hin__view {
+      padding: 0 22px 22px;
+    }
+
+    .hin__name {
+      margin-top: 10px;
+      font-size: 18px;
+      line-height: 24px;
+    }
+
+    .hin__strip::before {
+      height: 184px;
+    }
+  }
+</style>

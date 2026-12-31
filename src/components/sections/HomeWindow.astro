@@ -1,0 +1,97 @@
+---
+/**
+ * The app window the home page's What we do and Industries pictures sit in:
+ * a title bar (three dots, the screen's name, an optional Live status) over
+ * a body that runs off the bottom of its plate. It stands on the plate's
+ * floor rather than floating in the middle of it — the user found the
+ * free-floating pictures "floating in air". Decorative; the parent marks
+ * the plate aria-hidden.
+ *
+ * The parent places it (it is a flex child of a plate aligned to the end)
+ * and styles what goes in the slot: slotted markup keeps the parent's scope.
+ */
+interface Props {
+  title: string;
+  /** Shows a green "Live" status at the right of the title bar. */
+  live?: boolean;
+  class?: string;
+}
+const { title, live = false, class: cls } = Astro.props;
+---
+
+<div class:list={["win", cls]}>
+  <div class="win__bar">
+    <span class="win__dots"><i></i><i></i><i></i></span>
+    <span class="win__title">{title}</span>
+    {live && <span class="win__live"><i></i>Live</span>}
+  </div>
+  <div class="win__body"><slot /></div>
+</div>
+
+<style>
+  .win {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    border-radius: 12px 12px 0 0;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #e3d9fc,
+      0 -10px 34px -18px rgba(24, 16, 43, 0.22);
+  }
+
+  .win__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 30px;
+    padding-inline: 12px;
+    border-bottom: 1px solid #f0ebfb;
+    font-family: var(--font-sans);
+  }
+
+  .win__dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .win__dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e3d7ff;
+  }
+
+  .win__title {
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--c-muted);
+  }
+
+  .win__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    color: #15803d;
+  }
+
+  .win__live i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+  }
+
+  .win__body {
+    position: relative;
+    flex: 1;
+  }
+</style>

@@ -1,0 +1,195 @@
+---
+import Icon from "../ui/Icon.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+import ShowcaseShot from "../showcase/ShowcaseShot.astro";
+import { own } from "../../data/homeStory";
+
+/**
+ * Built by nuLyft — "Do you understand products?" nuLyft's own product,
+ * SkillWagon (part of nuLyft Origin, with its real dashboard), kept apart
+ * from the client projects on purpose and never described as client work.
+ *
+ * One wide card: the screen on a dotted lavender plate at the left, running
+ * out of the plate's foot, and the copy beside it. AI & Workflow Automation
+ * sat beside SkillWagon as a second card until it was dropped (by request);
+ * the earlier versions are in local-backups/. Stacks at 900, screen first.
+ */
+const p = own.product;
+---
+
+<section class="how" data-section="home-own">
+  <div class="how__inner container">
+    <SectionHeader title={own.title} body={own.body} />
+
+    <article class="how__card" data-animate>
+      <div class="how__media">
+        <ShowcaseShot shot={p.shot} frame="browser" size="lead" />
+      </div>
+      <div class="how__copy">
+        <p class="how__meta">{p.category}</p>
+        <h3 class="how__name">{p.name}</h3>
+        <p class="how__body">{p.body}</p>
+        <a class="how__link" href={p.link.href}>
+          {p.link.label}
+          <Icon name="icons/arrow-line" size={16} />
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .how {
+    padding-block: var(--section-y);
+  }
+
+  .how__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .how__card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    width: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--c-surface);
+  }
+
+  /* The ring is an overlay, not an inset shadow on the card: the media
+     plate would paint over an inset shadow. */
+  .how__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+    pointer-events: none;
+  }
+
+  /* The screen sits on a dotted lavender plate, its bottom edge running out
+     of the plate so it reads as a product, not a picture. */
+  .how__media {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 40px 40px 0;
+    background:
+      radial-gradient(circle, rgba(131, 77, 251, 0.14) 1px, transparent 1.5px) 0 0 / 16px 16px,
+      #f7f4ff;
+    border-right: 1px solid var(--c-eyebrow-border);
+  }
+
+  .how__media :global(.shot__frame) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .how__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 48px;
+  }
+
+  .how__meta {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 20px;
+    color: #6624fa;
+  }
+
+  .how__name {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-lg);
+    line-height: 32px;
+    letter-spacing: -0.5px;
+    color: var(--c-heading);
+  }
+
+  .how__body {
+    margin-top: 12px;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  .how__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 22px;
+    color: #6624fa;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+
+  .how__link :global(.icon) {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .how__link:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .how__link:hover :global(.icon) {
+      translate: 3px 0;
+    }
+  }
+
+  .how__link:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .how__inner {
+      gap: 40px;
+    }
+
+    .how__card {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 640px;
+    }
+
+    .how__media {
+      padding: 32px 32px 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--c-eyebrow-border);
+    }
+
+    .how__copy {
+      padding: 28px 32px 32px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .how__media {
+      padding: 20px 20px 0;
+    }
+
+    .how__copy {
+      padding: 24px 20px;
+    }
+
+    .how__name {
+      font-size: var(--fs-md);
+      line-height: 28px;
+    }
+  }
+</style>

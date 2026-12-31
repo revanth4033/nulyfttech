@@ -2,23 +2,25 @@
 import Icon from "./Icon.astro";
 
 /**
- * The pill button from the design.
+ * The pill button.
  *
- * Every pill in the Figma file is rotated -0.65deg with its arrow icon
- * counter-rotated +0.65deg so the glyph stays upright. That tilt is
- * deliberate and appears on all of them, so it lives here rather than
- * being re-applied per instance.
+ * Flat and level since 31 Dec 2026 (by request, explored on the home hero
+ * first): the Figma pill — gradient fill, inset shadow, a -0.65deg tilt and
+ * a white arrow disc — read as 3D. The solid pill is now one flat purple
+ * with a line arrow in the label's colour; the outline pill keeps its look,
+ * only level. Recover the old style from git if it is ever wanted back.
  */
 interface Props {
   href?: string;
   variant?: "solid" | "outline";
-  /** Arrow glyph size; the solid variant uses the white-disc version. */
+  /** Show an arrow. 20 is the usual size, 16 the compact one. */
   arrow?: false | 16 | 20;
   size?: "md" | "sm";
   block?: boolean;
-  /** Solid fill in the flat accent rather than the gradient (capability heroes). */
+  /** No longer changes anything — every solid pill is flat now. Kept so
+   *  existing call sites need no edit. */
   flat?: boolean;
-  /** Override the arrow glyph, e.g. the 20px outline circle the capability pages use. */
+  /** Override the arrow glyph, e.g. the 20px outline circle the outline pills use. */
   arrowIcon?: string;
   class?: string;
   [key: string]: unknown;
@@ -30,26 +32,28 @@ const {
   arrow = false,
   size = "md",
   block = false,
-  flat = false,
+  flat: _flat,
   arrowIcon,
   class: className,
   ...rest
 } = Astro.props;
 
 const Tag = href ? "a" : "button";
-const iconName =
-  arrowIcon ?? (variant === "solid" ? "icons/arrow-circle-20" : "icons/arrow-circle-16");
+// The solid pill's arrow is a plain line glyph (16px in the usual 20 slot);
+// the outline pill keeps its circled arrows.
+const iconName = arrowIcon ?? (variant === "solid" ? "icons/arrow-line" : "icons/arrow-circle-16");
+const iconSize = !arrowIcon && variant === "solid" ? (arrow === 16 ? 14 : 16) : arrow || undefined;
 ---
 
 <Tag
   href={href}
   type={href ? undefined : "button"}
-  class:list={["pill", `pill--${variant}`, `pill--${size}`, { "pill--block": block, "pill--flat": flat }, className]}
+  class:list={["pill", `pill--${variant}`, `pill--${size}`, { "pill--block": block }, className]}
   {...rest}
 >
   <span class="pill__inner">
     <span class="pill__label"><slot /></span>
-    {arrow && <Icon name={iconName} size={arrow} class="pill__arrow" />}
+    {arrow && <Icon name={iconName} size={iconSize} class="pill__arrow" />}
   </span>
 </Tag>
 
@@ -63,57 +67,53 @@ const iconName =
     align-items: center;
     justify-content: center;
     height: 48px;
-    padding: 8px 16px;
+    padding: 8px 24px;
     border-radius: var(--r-pill);
     font-family: var(--font-sans);
     font-weight: 500;
     font-size: var(--fs-body);
     line-height: var(--lh-button);
     white-space: nowrap;
-    rotate: var(--tilt);
     transition:
       scale 0.15s var(--ease-out),
-      box-shadow var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out),
       border-color var(--dur-fast) var(--ease-out),
       color var(--dur-fast) var(--ease-out);
   }
 
   /* --- states -------------------------------------------------------------
-     Brand purples only: #834dfb (accent) -> #7437fb -> #6624fa -> #4e05ef,
-     and the lavender tints for the outline. A gradient cannot transition,
-     so each state's fill is a layer under the label that fades in.
-
-     hover    solid: a deeper gradient + a soft purple glow; outline: the
-              lavender tint, border and label deepen; the arrow steps right
-     pressed  solid: the darkest purple, the glow gone and the inset shadow
-              deeper — pressed in; outline: a stronger tint; both shrink 3%
-     focus    a 2px accent ring, keyboard only
+     Brand purples only. Solid: #6d2efa at rest — a shade under the #834dfb
+     accent so the white label passes AA (5.6:1 against 4.2:1) — #5a14f4 on
+     hover, #4e05ef pressed. Outline: the lavender tint fades in under the
+     label, and border and label deepen. Both shrink 3% when pressed; keyboard
+     focus is a 2px accent ring. No shadows anywhere.
 
      Hover is fine-pointer only, so a tap never leaves a phone button stuck
      in its hover colour. */
-  .pill::before {
+  .pill--solid {
+    color: #fff;
+    background-color: #6d2efa;
+  }
+
+  .pill--outline {
+    border: 1px solid var(--c-accent);
+    color: var(--c-accent);
+    background: transparent;
+  }
+
+  /* The outline's tint is a layer so the label and border can ease with it.
+     The chip tint, not the eyebrow's #f3eeff — that is two levels off the
+     page's lavender ground and barely showed. */
+  .pill--outline::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
+    background: var(--c-accent-tint);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-fast) var(--ease-out);
-  }
-
-  .pill--solid::before {
-    background: linear-gradient(100.43deg, #7437fb 0%, #6624fa 55%, #5a14f4 100%);
-  }
-
-  .pill--flat::before {
-    background: #6c2cfa;
-  }
-
-  /* The chip tint, not the eyebrow's #f3eeff — that is two levels off the
-     page's lavender ground and barely showed. */
-  .pill--outline::before {
-    background: var(--c-accent-tint);
   }
 
   .pill :global(.pill__arrow) {
@@ -121,14 +121,12 @@ const iconName =
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .pill:hover::before {
-      opacity: 1;
+    .pill--solid:hover {
+      background-color: #5a14f4;
     }
 
-    .pill--solid:hover {
-      box-shadow:
-        var(--sh-button-inset),
-        0 10px 22px -8px rgba(102, 36, 250, 0.6);
+    .pill--outline:hover::before {
+      opacity: 1;
     }
 
     .pill--outline:hover {
@@ -147,25 +145,15 @@ const iconName =
     scale: 0.97;
   }
 
-  .pill:active::before {
-    opacity: 1;
+  .pill--solid:active {
+    background-color: #4e05ef;
     transition-duration: 0.08s;
   }
 
-  .pill--solid:active::before {
-    background: linear-gradient(100.43deg, #6624fa 0%, #5a14f4 55%, #4e05ef 100%);
-  }
-
-  .pill--flat:active::before {
-    background: #5a14f4;
-  }
-
-  .pill--solid:active {
-    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.38);
-  }
-
   .pill--outline:active::before {
+    opacity: 1;
     background: #dccdfe;
+    transition-duration: 0.08s;
   }
 
   .pill--outline:active {
@@ -180,6 +168,7 @@ const iconName =
 
   .pill--sm {
     height: 40px;
+    padding-inline: 16px;
     font-size: var(--fs-sm);
   }
 
@@ -192,28 +181,6 @@ const iconName =
     display: inline-flex;
     align-items: center;
     gap: 8px;
-  }
-
-  /* Counter-rotate the glyph so it reads upright inside the tilted pill. */
-  .pill :global(.pill__arrow) {
-    rotate: calc(-1 * var(--tilt));
-  }
-
-  .pill--solid {
-    background-image: var(--grad-pill);
-    color: #fff;
-    box-shadow: var(--sh-button-inset);
-  }
-
-  .pill--flat {
-    background-image: none;
-    background-color: var(--c-accent);
-  }
-
-  .pill--outline {
-    border: 1px solid var(--c-accent);
-    color: var(--c-accent);
-    background: transparent;
   }
 
   /* Colour still answers the pointer under reduced motion; nothing moves. */

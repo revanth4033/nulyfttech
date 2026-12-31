@@ -8,21 +8,50 @@ read it and trust it (but see section 9: a few of its notes are stale).
 
 Read this file once at the start of the session, then work from `AGENTS.md`.
 
-_Last brought current: 17 Dec 2026, against commit `42f76d4`._
+_31 Dec 2026 (uncommitted): **new home hero** (`HomeHeroHub`), **flat, level
+buttons site-wide** (`PillButton`, `CtaFooter`), then **a new home story —
+first draft of eight sections, awaiting the user's per-section feedback**
+(data `homeStory.ts`; the whole previous page kept at `/home-previous`,
+which replaced `/hero-previous`). Also fixed: the footer ran 41px past the
+viewport at 901-940 on every page. See `AGENTS.md`, "Home page (redesign)".
+The rest of this file is as of 22 Dec, and its home table below now
+describes `/home-previous`._
+
+_Last brought current: 22 Dec 2026, against commit `67b16be` on
+`home-redesign`, plus the **uncommitted** SkillWagon entry (section 4)._
 
 **Where things stand right now:** the whole site is built — the
 **redesigned home page**, Studio, About Us, Contact Us, Careers, the two legal
 pages, all three case studies and the three capability pages — responsive
-from 1440 down to 320, and **everything is on `origin/main`** (section 8).
-`astro check` is clean (0 errors, 0 warnings) and `npm run build` produces
-all 14 pages.
+from 1440 down to 320. **New on 17–19 Dec: nuLyft Work at `/work`**
+(section 4) — three client projects nuLyft designed and engineered (Cortex,
+Fleet Management, NxtDealer), SkillWagon (nuLyft's own learning platform,
+added 22 Dec and not yet committed) and one upcoming offering of its own (AI &
+Workflow Automation, Coming Soon). It is **pushed on `home-redesign` but not
+merged** — production (`nulyfttech.vercel.app`, built from `main`) does not
+have it yet (section 8). `astro check` is clean and `npm run build`
+produces 20 pages.
 
-The last threads of work, all 27–29 Oct 2026: the house copy rules applied
-site-wide, eyebrows put back in capitals, the Privacy Policy and Terms pages,
-the phone fix for blank sections (`normalizeScroll` off on touch), the AI &
-Automation technology grid on phones, and the Careers open-applications form.
+The live thread is Work. The four entries of `67b16be` are **approved as
+they stand**: the user reviewed the 19 Dec Vercel Preview and considers
+those pages, the selector, the routing and the responsive behaviour done. Do
+not redesign or re-word any of it without an explicit instruction.
+**SkillWagon (04) is awaiting the user's review** — built 22 Dec, in the
+working tree only, not committed or pushed. Next steps
+are the user's: a PR to `main`, and later attaching `work.nulyfttech.com`.
 
 Things to raise unprompted:
+
+- **nuLyft Work is not on production.** Merging `home-redesign` into `main`
+  publishes it — and moves the NxtDealer case study from `/work/nxtdealer`
+  to `/studio/nxtdealer` (Work takes the old address).
+- **SkillWagon is in Work as nuLyft's own platform, not a client
+  project** (added 22 Dec at the user's request, after a pause earlier the
+  same day). It belongs to the nuLyft Origin ecosystem — the platform
+  behind the "Learn" stage. **Its LMS case study says otherwise** ("Client:
+  Skill Wagon", "Business Type: B2B", a "Build Your Teaching Business
+  Online" screen); the Work entry follows the user, the case study is
+  unchanged, and the conflict was reported to the user.
 
 - **The Contact and Careers forms have no backend.** Contact opens the
   visitor's mail client; Careers is UI only and a developer is adding the
@@ -68,7 +97,9 @@ background (pid in its output); stop it with `npx astro dev stop`. If scripts
 | `/product-design`, `/product-engineering`, `/ai-automation` | capability pages | in the nav's Capabilities menu and the footer |
 | `/work/lms-education-saas` | LMS / Skill Wagon case study (505:4185) | |
 | `/work/ai-recruitment-platform` | Recruitment case study (514:6633) | |
-| `/work/nxtdealer` | NxtDealer case study (510:5689) | `/work/automotive-marketplace` redirects here (`astro.config.mjs`) |
+| `/studio/nxtdealer` | NxtDealer case study (510:5689) | moved here 17 Dec; `/work/automotive-marketplace` redirects here (`astro.config.mjs`) |
+| `/work` | nuLyft Work — Selected Work | opens Cortex; published later as work.nulyfttech.com |
+| `/work/cortex`, `/work/fleet-management`, `/work/nxtdealer`, `/work/skillwagon`, `/work/ai-workflow-automation` | one page per entry: three client projects, nuLyft's own SkillWagon, then the Coming Soon offering | all five panels are in every page; JS swaps them |
 | `/privacy-policy`, `/terms-and-conditions` | legal pages | no Figma; copy from the user |
 
 ---
@@ -113,6 +144,11 @@ process and expects it followed:
   pill as the mark of an AI-generated site).
 - **Imagery shows AI built into software, not robots.**
 - **Section spacing is one token, `--section-y`** — never hard-code it.
+- **No decorative gradients, glows, blurred orbs or coloured shadows**, and
+  no card around every item — set on nuLyft Work, where they read as a
+  generic AI-generated site. Every visual element has a purpose.
+- **Client work never names the client** — no names, logos, testimonials or
+  invented results.
 
 ### Things they have corrected, worth not repeating
 - Building an animation before explaining it.
@@ -137,6 +173,11 @@ process and expects it followed:
 - A home "about" section that copied the About page's *layout* — they wanted
   its *idea* in one simple section.
 - A robot-arm photo on a hero slide ("we are not creating robots").
+- **nuLyft Work v1 sold the three client platforms as nuLyft's own
+  products** ("Product showcase", "Request a demo"). They are client work:
+  "Discuss a similar project", no client identities.
+- **One case-study template for every project.** Each Work project now tells
+  its own story with its own blocks and visuals.
 
 ---
 
@@ -182,10 +223,10 @@ Every page is `src/pages/*.astro`; every section owns its geometry in
 - **Eyebrows**: always the shared `EyebrowBadge`.
 - **Favicon**: the nuLyft mark (`public/favicon.*`).
 
-### Home — `/`
+### Home — `/home-previous` (the page `/` showed until 31 Dec; `/` is now the new story, see AGENTS.md)
 | # | section | component | motion |
 |---|---|---|---|
-| 1 | Hero | `HomeHero.astro` | three slides (product design / engineering / AI & automation), 3s each, pauses on hover / focus-visible / off screen; notched photo mask drawn in two vector pieces so it stretches for a longer button |
+| 1 | Hero | `HomeHeroHub.astro` (since 31 Dec) | static: the nuLyft mark between "Your challenges" and "What we build", connectors drawn from the layout. The previous three-slide `HomeHero.astro` is on `/home-previous` |
 | 2 | A little about nuLyft | `HomeAbout.astro` | a statement + one line of three starting points into the nuLyft mark; a CSS dot runs it |
 | 3 | Craft | `HomeCraft.astro` | reveal + card hover tints |
 | 4 | Why | `HomeWhy.astro` | entrance once: the mark rises through the platform, connectors grow to the cards |
@@ -240,7 +281,7 @@ jurisdiction Hyderabad).
 | --- | --- | --- |
 | LMS (`/work/lms-education-saas`) | `caseLms.ts` | Overview stack swap (`overview-stack.ts`), Colorography draw-in + hover |
 | Recruitment (`/work/ai-recruitment-platform`) | `caseRec.ts` | the same two |
-| NxtDealer (`/work/nxtdealer`) | `caseAuto.ts` | Colorography only |
+| NxtDealer (`/studio/nxtdealer`) | `caseAuto.ts` | Colorography only |
 
 Since the last handoff: the **challenge section is redesigned on all three**
 (`case/CaseChallenge.astro` + `case/ChallengeArt.astro` — small UI pictures
@@ -248,6 +289,90 @@ of each pain instead of AI-generated photos; the user chose layout B), the
 hero eyebrows are just the product name, all copy sits above the screenshot
 shadows, and the Automotive page was renamed NxtDealer. Every other section
 is static.
+
+### nuLyft Work — `/work` (Selected Work)
+No Figma; built from written briefs, copy in `docs/product_content.md`
+(**Content Master v2.2**, kept line for line with `src/data/products.ts`).
+A selector on a rail beside one continuous story per entry; a compact
+switch above the story below 1081. The entries:
+
+- **01 Cortex** — AI recruitment platform for a staffing business: job
+  description analysis and skill extraction, resume parsing, profile
+  summaries, AI-assisted scoring, recruiter-defined custom AI Skills, the
+  workflow from requirement to deployment.
+- **02 Fleet Management** — fleet & telematics platform for a fleet and
+  vehicle operations business: live location, GPS coordinates, ignition,
+  speed, Teltonika device integration, event monitoring. Status **In
+  validation**.
+- **03 NxtDealer** — two-wheeler dealer platform: inventory, AI posts and
+  reels from vehicle photos (templates, music, voice), a dealer marketplace
+  with WhatsApp / phone contact, and AI-assisted inventory recommendations
+  between dealers. The two AI stories are told separately.
+- **04 SkillWagon** — *not* a client project: nuLyft's own learning
+  platform, part of nuLyft Origin, serving its Learn stage. Facts row
+  (Platform / Category / Relationship "Built internally by nuLyft" /
+  Ecosystem "nuLyft Origin"), the Origin journey with Learn marked, the
+  learner's path (course page → course player → quiz) and what sits behind
+  each course (builder, publishing, enrolments, analytics), each on a real
+  SkillWagon screen. "Talk to our team"; its closing row links the LMS case
+  study. Uncommitted, awaiting review.
+- **05 AI & Workflow Automation** — nuLyft's own upcoming offering (custom
+  AI integration, AI agents, RPA automation). Coming Soon page, approved and
+  unchanged since v1.
+
+How it works, the rules and every trap: `AGENTS.md`, "nuLyft Work —
+Selected Work".
+
+**How it got here:**
+
+1. **17–18 Dec, local — v1, `f9ddc63`.** Built as a *product showcase* of
+   nuLyft's own products: "Request a demo", Fleet "Under testing" with no
+   screens, a shared case-study shape. Five review tweaks were made then
+   (some since superseded — `AGENTS.md` has the current rules). The NxtDealer
+   **case study moved to `/studio/nxtdealer`** so Work could take
+   `/work/nxtdealer`. The brief said Next.js and `localhost:3000`; the site
+   is Astro, so Astro routes, with the dev server on `--port 3000`.
+2. **19 Dec, Claude Code Web** (the user's laptop was away; session
+   `session_01BY7tx9RuwuyaLx7V816Xnh`), three commits, each with its own
+   Vercel Preview:
+   - `63fc7c6` — **repositioned as client work**: the three platforms are
+     projects nuLyft designed and engineered for client businesses, no
+     client identities; rewritten stories (problem, what was built,
+     capabilities, workflow, what it enables); project-specific blocks and
+     components (`ShowcaseFeatures`, `Skills`, `System`, `Signals`, `Promo`,
+     `Match`, `Journey`, `glyphs.ts`); "Discuss a similar project"; the rail
+     pins by its foot on short windows; Content Master v2.0.
+   - `15b420b` — **visual refinement**: decorative gradients, glows, the page
+     backdrop and coloured shadows removed from the client projects;
+     editorial layouts with no nested cards; **four genuine Fleet prototype
+     screens** (captured read-only from fleet-tracking-gps.vercel.app,
+     sample data) in `src/assets/images/fleet/`; v2.1.
+   - `67b16be` — the page ends on the **home page's `CtaFooter`**, replacing
+     Work's own "Have a business challenge worth solving?" card, and the
+     "Selected Work" heading and introduction were **removed from the
+     selector** (the note under it stays). Both by request; do not restore
+     either.
+3. **22 Dec, local** — `home-redesign` fast-forwarded to `67b16be`; build
+   and routes verified; these docs rewritten from the code.
+4. **22 Dec, local — SkillWagon added** as entry 04 (Coming Soon moved to
+   05), with the new selector note "Client platforms and products developed
+   within the nuLyft ecosystem.", new blocks `origin` and `path`, and
+   `Shot.crop`. The approved panels were diffed against the `67b16be`
+   build: Cortex, Fleet and NxtDealer byte-identical, Coming Soon changed
+   only in its number. Not committed; a backup of the docs as they stood
+   is in `local-backups/2026-12-22-before-skillwagon/`.
+
+What the user has confirmed:
+- **Cortex's screens** (`cap-design/aster-*`) are the project's Figma
+  designs with dummy demonstration data — the "Wipro" company name and the
+  candidate names are sample data. Keep them exactly as designed.
+- Eyebrow labels stay off Work's sections; the category badge and status
+  chip in each entry's intro are metadata and stay.
+- The Coming Soon page is approved; change it only when asked.
+- SkillWagon is nuLyft's own (built internally, nuLyft Origin, Learn
+  stage), never client work; no invented features. Spelled "SkillWagon".
+- Backups go in `local-backups/` at the repo root (git-excluded through
+  `.git/info/exclude`).
 
 ### The capability pages
 `/product-design`, `/product-engineering`, `/ai-automation` — now linked from
@@ -345,19 +470,37 @@ value predicts every sample**, rather than fixing the one that looks wrong.
 - **Careers apply backend** — a developer is adding it. `deliver()` in
   `CareersApply.astro` receives the FormData (resume included); the form
   swaps to a thank-you when it resolves.
-- **Hosting.** `AGENTS.md` mentions the user checking "the live site" on a
-  phone, but the repo has no Vercel link (`.vercel/` absent, no
-  `vercel.json`) and the Vercel CLI is not installed here. Ask where it is
-  hosted before assuming anything about deploys. If it does go on Vercel:
-  Node `>=22.12.0` is pinned in `package.json`, and a cold build regenerates
-  every WebP (cache `node_modules/.astro`).
+- **Hosting is Vercel** (section 8): production `nulyfttech.vercel.app` from
+  `main`, protected previews per push. Node `>=22.12.0` is pinned in
+  `package.json`; a cold build regenerates every WebP (cache
+  `node_modules/.astro`).
 - **Questions asked and never answered:** the Careers frame's CTA copy
   (addresses employers; the page ships the default CTA), the Careers job grid
   sitting 40px short of the column when roles return (1200 in 1240), and the
   Contact form's "John Doe" placeholders on the company and message fields.
 - **`/home-old`** — keep or delete (section 4).
+- **nuLyft Work, before publishing:**
+  - every feature claim in Content Master v2.2 is meant to be checked
+    against the delivered platforms (the document says so itself);
+  - the contact form ignores `?product=` — prefilling the message from it
+    is a small change in `ContactForm.astro`, not made;
+  - AI & Workflow Automation's content is the announcement only; when the
+    offering is ready, its blocks are replaced and `availability` dropped;
+  - SkillWagon: the user's review of the entry; the case study's "Client:
+    Skill Wagon" / B2B wording against the internal positioning; and
+    whether certificates, workshops or live sessions (in the designs, not
+    claimed) should be added once confirmed.
+- **work.nulyfttech.com at deployment:** add the domain in Vercel + DNS;
+  on a preview with it attached, check `/` redirects to `/cortex` and the
+  five slugs serve; decide whether other paths on that host (it serves
+  `/about` etc. if asked) should redirect to the main domain.
 
 **Known defects, not fixed**
+- **Every main-site canonical points at `http://localhost:4321/…`** in the
+  production build — `astro.config.mjs` sets no `site`. Found 17 Dec while
+  building the showcase (whose canonicals are set explicitly); not fixed,
+  being production config. `/images/og.jpg`, the default social image, does
+  not exist either.
 - **Footer Contact column overflows 901–~940.** Measured 17 Dec on `/`: the
   Contact column (`.foot__col--contact`, the email link) has its right edge at
   942px at viewports 901 and 930, so `contact@nulyfttech.com` is clipped by up
@@ -410,16 +553,32 @@ value predicts every sample**, rather than fixing the one that looks wrong.
 ## 8. Git and deployment
 
 Remote: **github.com/revanth4033/nulyfttech** (private). Working branch:
-**`home-redesign`**, clean, in sync with `origin/home-redesign`.
+**`home-redesign`**.
 
-As of 17 Dec 2026:
+As of 22 Dec 2026:
 
 | ref | commit |
 | --- | --- |
-| `home-redesign` / `origin/home-redesign` | `42f76d4` Careers: open-applications form |
-| `origin/main` | `42f76d4` — the same commit |
-| local `main` | `50a3c19` — **31 behind `origin/main`**; run `git switch main && git pull` before branching from it |
+| `home-redesign` / `origin/home-redesign` | `67b16be` nuLyft Work: home page CTA and footer; drop the selector heading — after `15b420b`, `63fc7c6` (the 19 Dec web session) and `f9ddc63` (v1). This docs update is uncommitted unless a later commit says otherwise |
+| `origin/main` | `42f76d4` — **5 commits behind `home-redesign`; no PR open** |
+| local `main` | `50a3c19` — stale; run `git switch main && git pull` before branching from it |
 | `capability-pages`, `case-studies-and-palette-motion` | merged long ago (PRs #1–#4); safe to delete locally and on the remote |
+
+**Vercel is connected** (it was not visible from the repo: no `.vercel/`).
+Production is **https://nulyfttech.vercel.app**, built from `main`; every
+push gets a protected preview (Vercel login required). Each of `63fc7c6`,
+`15b420b` and `67b16be` has a successful Preview; **`67b16be`'s (19 Dec,
+17:18 UTC) is the one the user reviewed and approved**, and the local
+branch now matches it (its built `/work` pages were diffed identical). The
+older preview for `f9ddc63` is
+`https://nulyfttech-pt84t471e-revanths-projects-e865f5e1.vercel.app/work`.
+Find previews with `gh api repos/revanth4033/nulyfttech/deployments` and the
+deployment's `statuses`. The Vercel CLI is not installed here.
+
+**Work can happen in two places.** The 19 Dec session ran in Claude Code
+Web against GitHub, so the local checkout fell three commits behind without
+knowing it. Start every local session with `git fetch` and compare against
+`origin/home-redesign` before trusting the files on disk.
 
 PRs **#1–#6 are all merged** (#5 home redesign + About + Contact, #6 mobile
 pass + challenge redesign + NxtDealer, both 27 Oct). **The seven commits after
@@ -433,27 +592,24 @@ PR itself.
 `references/` is **gitignored on purpose** — it holds a 34MB screen recording,
 and git history is permanent. `.vercel/` is ignored too.
 
-Build status (17 Dec): `npx astro check` 0 errors / 0 warnings / 0 hints
-over 162 files; `npm run build` 14 pages in ~3s with a warm image cache.
+Build status (22 Dec, `67b16be` plus the uncommitted SkillWagon entry):
+`npx astro check` 0 errors / 0 warnings / 0 hints over 181 files;
+`npm run build` 20 pages in ~4s with a warm image cache. There is no ESLint
+in the repo.
 
 ---
 
 ## 9. Where `AGENTS.md` has drifted
 
-`AGENTS.md` was last edited 29 Oct and is mostly current, but a few notes
-contradict the code or each other. Trust the code; fix these when next
-editing it:
+Fixed on 18 Dec: the GSAP plugin list (only four are registered), the
+capability pages "not wired" note, the in-page navigation table (now marked
+as the old home page's), the NxtDealer route and its "as drawn" copy note,
+the pages tree, and the dev-server notes. On 22 Dec the nuLyft Work section
+was rewritten from the code at `67b16be` (the v1.0 "product showcase" text
+is gone). Still contradicting the code or each other — trust the code:
 
-- **"Capability pages"** still says nav, footer and routes are deliberately
-  not wired to them — they are wired.
-- **"In-page navigation"**'s target table (nav Work -> `/#work`, nav
-  Process, footer AI & Automation …) describes the old home page's anchors;
-  the nav's Work is `/studio` now and the footer links pages, not anchors.
 - **"Labels are sentence case too"** directly below **"Eyebrows went back to
   capitals"** — the latter (29 Oct) wins for eyebrows.
-- **"Case study — Automotive Marketplace"** says copy is "reproduced as
-  drawn, typos included"; the copy rules pass fixed them, and the page is
-  NxtDealer at `/work/nxtdealer`.
 - **"Careers page"** still describes the "No Openings Right Now" empty state
   as current, next to the note that `CareersApply` replaced it.
 - **"Studio page — mobile"** says the new hero has had no mobile pass;
@@ -462,7 +618,6 @@ editing it:
 - The case-study desktop heights are quoted twice with different numbers
   (9,776 / 9,622 / 10,119 and, after the eyebrow change, 9,750 / 9,594 /
   10,063). Re-measure before relying on either.
-- **"Stack" lists eight GSAP plugins as registered; only four are** —
-  `gsap.ts` registers ScrollTrigger, ScrollSmoother, SplitText and
-  CustomEase. Flip, DrawSVG, MotionPath and Observer must be imported and
-  registered there before use, or they silently no-op.
+- Several older notes still name `/work/nxtdealer` or "Automotive
+  Marketplace" for the NxtDealer case study inside their history; its page
+  is `/studio/nxtdealer`.

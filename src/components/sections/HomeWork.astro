@@ -1,0 +1,285 @@
+---
+import Icon from "../ui/Icon.astro";
+import PillButton from "../ui/PillButton.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+import ShowcaseShot from "../showcase/ShowcaseShot.astro";
+import { work } from "../../data/homeStory";
+import { productPath } from "../../data/products";
+
+/**
+ * Selected work — "Show me." The client projects, each a real screen beside
+ * what it is, who it was for (a kind of business, never a name) and three
+ * things it does. Rows alternate sides; a phone pair stands in for a screen
+ * where the project is a phone app.
+ *
+ * Screens render through nuLyft Work's own `ShowcaseShot`, so the frame,
+ * crop and shadow match the project pages they link to.
+ */
+---
+
+<section class="hwk" data-section="home-work">
+  <div class="hwk__inner container">
+    <SectionHeader title={work.title} body={work.body} />
+
+    <ol class="hwk__list">
+      {
+        work.items.map((p, i) => (
+          <li class:list={["hwk__row", { "hwk__row--flip": i % 2 === 1 }]} data-animate>
+            <div class:list={["hwk__media", `hwk__media--${p.frame}`]}>
+              {p.shots.map((s) => (
+                <ShowcaseShot shot={s} frame={p.frame} size="lead" />
+              ))}
+            </div>
+
+            <div class="hwk__copy">
+              <p class="hwk__meta">
+                <span>{p.category}</span>
+                {p.status && <span class="hwk__status">{p.status}</span>}
+              </p>
+              <h3 class="hwk__name">{p.name}</h3>
+              <p class="hwk__client">{p.client}</p>
+              <p class="hwk__summary">{p.summary}</p>
+              <ul class="hwk__points">
+                {p.points.map((pt) => (
+                  <li>
+                    <Icon name="icons/home/circle-check" size={20} />
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+              <a class="hwk__link" href={productPath(p.slug)}>
+                View the project
+                <Icon name="icons/arrow-line" size={16} />
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="hwk__more" data-animate>
+      <PillButton href={work.more.href} variant="outline">{work.more.label}</PillButton>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hwk {
+    padding-block: var(--section-y);
+  }
+
+  .hwk__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 64px;
+  }
+
+  .hwk__list {
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+    width: 100%;
+    list-style: none;
+  }
+
+  .hwk__row {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 72px;
+  }
+
+  .hwk__row--flip .hwk__media {
+    order: 2;
+  }
+
+  /* A phone app shows two of its screens side by side, on the same column. */
+  .hwk__media--phone {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+  }
+
+  .hwk__media--phone > :global(*) {
+    flex: 0 1 240px;
+  }
+
+  .hwk__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hwk__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 20px;
+    color: #6624fa;
+  }
+
+  .hwk__status {
+    padding: 2px 10px;
+    border-radius: var(--r-pill);
+    font-size: var(--fs-xxs);
+    font-weight: 600;
+    line-height: 18px;
+    color: #6624fa;
+    background: var(--c-accent-tint);
+  }
+
+  .hwk__name {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -1px;
+    color: var(--c-heading);
+  }
+
+  .hwk__client {
+    margin-top: 6px;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--c-muted);
+  }
+
+  .hwk__summary {
+    margin-top: 20px;
+    font-size: 17px;
+    line-height: 27px;
+    letter-spacing: -0.17px;
+    color: var(--c-ink);
+  }
+
+  .hwk__points {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+    list-style: none;
+  }
+
+  .hwk__points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--c-ink);
+  }
+
+  .hwk__points :global(.icon) {
+    margin-top: 2px;
+    color: var(--c-accent);
+  }
+
+  .hwk__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    font-weight: 500;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: #6624fa;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+
+  .hwk__link :global(.icon) {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hwk__link:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .hwk__link:hover :global(.icon) {
+      translate: 3px 0;
+    }
+  }
+
+  .hwk__link:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 1100px) {
+    .hwk__row {
+      gap: 48px;
+    }
+  }
+
+  /* Stacked: the screen first, then what it is. */
+  @media (max-width: 900px) {
+    .hwk__inner {
+      gap: 48px;
+    }
+
+    .hwk__list {
+      gap: 72px;
+    }
+
+    .hwk__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .hwk__row--flip .hwk__media {
+      order: 0;
+    }
+
+    .hwk__copy {
+      max-width: 620px;
+    }
+
+    .hwk__name {
+      font-size: 28px;
+    }
+  }
+
+  /* Two phones stay side by side on a phone, small, without captions. */
+  @media (max-width: 700px) {
+    .hwk__media--phone {
+      gap: 16px;
+    }
+
+    .hwk__media--phone > :global(*) {
+      flex: 0 1 160px;
+    }
+
+    .hwk__media--phone :global(.shot--phone) {
+      flex-direction: column;
+    }
+
+    .hwk__media--phone :global(.shot--phone .shot__frame) {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hwk__list {
+      gap: 56px;
+    }
+
+    .hwk__name {
+      font-size: 24px;
+      letter-spacing: -0.6px;
+    }
+
+    .hwk__summary {
+      font-size: var(--fs-body);
+      line-height: var(--lh-body);
+    }
+  }
+</style>

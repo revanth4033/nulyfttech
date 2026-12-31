@@ -237,3 +237,31 @@ export const orbitDots = [
   { x: 36, y: 243, s: 4, c: "#834dfb" },
   { x: 57, y: 262, s: 2, c: "#834dfb" },
 ];
+
+/* --- Hero (since 31 Dec 2026) ----------------------------------------------
+   `sections/HomeHeroHub.astro`: one message over one picture — the nuLyft
+   mark at the centre, the business's challenges coming in on the left, what
+   nuLyft builds going out on the right; row n on the left is answered by
+   row n on the right. Explored at /hero-exploration first. The three-slide
+   hero it replaced (`heroSlides` above, `sections/HomeHero.astro`) is kept
+   and shown on /home-previous. */
+export const heroHub = {
+  /** Two sentences, two lines — the break is the full stop. */
+  title: ["Your business has challenges.", "We build the technology to solve them."],
+  body: "nuLyft combines product design, software engineering, and AI-powered automation to turn complex business requirements into practical digital solutions.",
+  primary: { label: "Start a conversation", href: "/contact" },
+  secondary: { label: "See our work", href: "/studio" },
+  challenges: {
+    title: "Your challenges",
+    items: ["An idea that needs a product", "Systems that don’t connect", "Hours lost to manual work"],
+  },
+  /** Capability names are Title Case as names (house rule), and link their pages. */
+  solutions: {
+    title: "What we build",
+    items: [
+      { label: "Product Design", href: "/product-design" },
+      { label: "Product Engineering", href: "/product-engineering" },
+      { label: "AI & Automation", href: "/ai-automation" },
+    ],
+  },
+};

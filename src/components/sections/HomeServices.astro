@@ -1,0 +1,1129 @@
+---
+import Icon from "../ui/Icon.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+import HomeWindow from "./HomeWindow.astro";
+import { services } from "../../data/homeStory";
+import { glyphs, sparkle } from "../showcase/glyphs";
+
+/**
+ * What we do — "What exactly?" Each capability is shown by what a client
+ * gets from it (the first draft's icon cards were rejected as a generic
+ * template), and since the second review every one is the same structure:
+ *
+ *   one framed card — the picture plate inset 8px in a white frame, then
+ *   the name and a short line, exactly four chips, and a footer row with
+ *   the link. The cards share four grid rows (subgrid), so the parts line
+ *   up across all three and the cards are always one height (they were
+ *   three heights, and read as "weird").
+ *
+ * The pictures are app windows standing on the plate's floor (`HomeWindow`)
+ * rather than compositions floating in its middle:
+ *
+ *   Product Design       a design canvas: an artboard with its button
+ *                        selected, the palette and typeface beside it
+ *   Product Engineering  system architecture: web and mobile apps over
+ *                        their APIs, over data, integrations and cloud
+ *   AI & Automation      a live workflow: a new email in, an AI agent, three
+ *                        finished tasks out
+ *
+ * Each body is a 300 x 206 stage of live DOM (aria-hidden; the copy carries
+ * the meaning), drawn with the showcase's id-less line glyphs.
+ *
+ * Motion (user-approved, looping while the section is on screen): the
+ * cursor glides to the button and clicks, the selection and tag appear and
+ * a swatch is picked; pulses run down from the apps into the APIs, then out
+ * to data, integrations and cloud, lighting each dot; the email trigger
+ * pings, a pulse runs into the AI agent, its halo breathes and the three
+ * tasks tick in. CSS keyframes only (compositor-friendly, like the AI
+ * page's floating tiles); the script below pauses them off screen. Every
+ * keyframe set rests on the static picture, so `animation: none` under
+ * reduced motion shows the finished frame.
+ *
+ * Layout: three across from 1140, a dashed thread across the gaps; 701-1139
+ * one card per row, picture left; under 700 the picture above the copy. The
+ * window scales to 0.9 from its foot under 400.
+ */
+const svg = (paths: string, view = 24) =>
+  `<svg viewBox="0 0 ${view} ${view}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const g = {
+  web: svg(glyphs.platform),
+  phone: svg('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'),
+  braces: svg(
+    '<path d="M9 4C7 4 6 5 6 7v2c0 1.5-1 2.5-2.5 3C5 12.5 6 13.5 6 15v2c0 2 1 3 3 3M15 4c2 0 3 1 3 3v2c0 1.5 1 2.5 2.5 3-1.5.5-2.5 1.5-2.5 3v2c0 2-1 3-3 3"/>',
+  ),
+  mail: svg('<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>'),
+  check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  sparkle: `<svg viewBox="0 0 10 10" aria-hidden="true">${sparkle}</svg>`,
+  cursor:
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 1.5 13 7.2l-4.6 1.2-1.9 4.4Z" fill="#18102b" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+};
+---
+
+<section class="hsv" data-section="home-services">
+  <div class="hsv__inner container">
+    <SectionHeader title={services.title} body={services.body} />
+
+    <ul class="hsv__list">
+      {
+        services.items.map((s) => (
+          <li class="hsv__card" data-animate>
+            <div class="hsv__plate" aria-hidden="true">
+              <HomeWindow title={s.window} live={s.art === "automation"} class="hsv__win">
+                <div class:list={["art", `art--${s.art}`]}>
+                  {s.art === "design" && (
+                    <>
+                      <div class="d-board">
+                        <div class="d-nav"><b /><i /><i /><i /></div>
+                        <div class="d-h1" />
+                        <div class="d-h2" />
+                        <div class="d-btn">
+                          <span class="d-btn__fill" />
+                          <span class="d-sel"><i /><i /><i /><i /></span>
+                          <span class="d-tag">Button · Primary</span>
+                        </div>
+                        <div class="d-cards"><i /><i /></div>
+                      </div>
+                      <span class="d-cursor" set:html={g.cursor} />
+                      <div class="d-chip d-type">
+                        <b>Aa</b>
+                        <span>Inter</span>
+                      </div>
+                      <div class="d-chip d-swatches">
+                        <i style="--c:#834dfb" />
+                        <i style="--c:#18102b" />
+                        <i style="--c:#d5c3fe" />
+                        <i style="--c:#f5f3ff" />
+                      </div>
+                    </>
+                  )}
+
+                  {s.art === "engineering" && (
+                    <>
+                      <svg class="e-lines" viewBox="0 0 300 206">
+                        <path d="M90 48v34M210 48v34M52 116v34M149 116v34M247 116v34" />
+                        <circle cx="90" cy="82" r="3" />
+                        <circle cx="210" cy="82" r="3" />
+                        <circle cx="52" cy="116" r="3" />
+                        <circle cx="149" cy="116" r="3" />
+                        <circle cx="247" cy="116" r="3" />
+                      </svg>
+                      <i class="e-pulse e-pulse--t1" />
+                      <i class="e-pulse e-pulse--t2" />
+                      <i class="e-pulse e-pulse--b1" />
+                      <i class="e-pulse e-pulse--b2" />
+                      <i class="e-pulse e-pulse--b3" />
+                      <div class="e-chip e-web">
+                        <span class="e-ico" set:html={g.web} />
+                        Web app
+                      </div>
+                      <div class="e-chip e-mob">
+                        <span class="e-ico" set:html={g.phone} />
+                        Mobile app
+                      </div>
+                      <div class="e-api">
+                        <span class="e-ico" set:html={g.braces} />
+                        APIs
+                      </div>
+                      <div class="e-base e-data"><i />Data</div>
+                      <div class="e-base e-integ"><i />Integrations</div>
+                      <div class="e-base e-cloud"><i />Cloud</div>
+                    </>
+                  )}
+
+                  {s.art === "automation" && (
+                    <>
+                      <svg class="a-lines" viewBox="0 0 300 206">
+                        <path d="M94 100h22" />
+                        <path d="M184 100c8 0 6-43 16-43M184 100h16M184 100c8 0 6 43 16 43" />
+                        <circle cx="116" cy="100" r="2.6" />
+                      </svg>
+                      <i class="a-pulse" />
+                      <div class="a-trigger">
+                        <span class="a-ico" set:html={g.mail} />
+                        <b>New email</b>
+                        <small>Trigger</small>
+                      </div>
+                      <div class="a-hub">
+                        <span class="a-node" set:html={g.sparkle} />
+                        <small>AI agent</small>
+                      </div>
+                      <div class="a-out a-out--1"><span set:html={g.check} />CRM updated</div>
+                      <div class="a-out a-out--2"><span set:html={g.check} />Reply drafted</div>
+                      <div class="a-out a-out--3"><span set:html={g.check} />Task created</div>
+                    </>
+                  )}
+                </div>
+              </HomeWindow>
+            </div>
+
+            <div class="hsv__copy">
+              <h3 class="hsv__name">{s.name}</h3>
+              <p class="hsv__body">{s.body}</p>
+            </div>
+            <ul class="hsv__chips">
+              {s.list.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <div class="hsv__foot">
+              <a class="hsv__link" href={s.link.href}>
+                {s.link.label}
+                <Icon name="icons/arrow-line" size={16} />
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Pause the pictures' loops while the section is off screen.
+  const root = document.querySelector<HTMLElement>(".hsv");
+  if (root) {
+    root.classList.add("is-idle");
+    new IntersectionObserver(([entry]) => root.classList.toggle("is-idle", !entry.isIntersecting)).observe(root);
+  }
+</script>
+
+<style>
+  .hsv {
+    padding-block: var(--section-y);
+  }
+
+  .hsv__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .hsv__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    width: 100%;
+    list-style: none;
+  }
+
+  /* --- the card: one frame holding picture, copy and link ------------------ */
+
+  /* Four rows shared across the three cards (subgrid): plate, name and line,
+     chips, footer — so each part lines up with its neighbours whatever
+     wraps, and the cards are one height. */
+  .hsv__card {
+    position: relative;
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    border-radius: 22px;
+    background: var(--c-surface);
+    box-shadow: 0 18px 40px -30px rgba(24, 16, 43, 0.25);
+  }
+
+  /* The frame's ring is an overlay: the plate would paint over an inset one. */
+  .hsv__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px #e6dcfe;
+    pointer-events: none;
+  }
+
+  /* The thread: a dashed line across each gap at the plates' middle, so the
+     three read as one practice rather than three products. */
+  .hsv__card + .hsv__card::before {
+    content: "";
+    position: absolute;
+    top: 142px;
+    left: -40px;
+    width: 40px;
+    border-top: 1.5px dashed #c9b6fd;
+  }
+
+  /* --- the plate: the window stands on its floor ----------------------------- */
+
+  .hsv__plate {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: center;
+    height: 268px;
+    margin: 8px 8px 0;
+    padding-top: 32px;
+    overflow: hidden;
+    border-radius: 16px;
+    background:
+      radial-gradient(circle, #ddd0ff 1px, transparent 1.3px) 0 0 / 18px 18px,
+      linear-gradient(180deg, #efe8ff 0%, #f8f5ff 100%);
+  }
+
+  .hsv__plate :global(.hsv__win) {
+    width: 300px;
+    height: 100%;
+  }
+
+  .art {
+    position: relative;
+    width: 300px;
+    height: 206px;
+    font-family: var(--font-sans);
+    color: var(--c-heading);
+  }
+
+  .art :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* --- Product Design: a design canvas ------------------------------------- */
+
+  .art--design {
+    background:
+      radial-gradient(circle, #e6e1f0 1px, transparent 1.2px) 0 0 / 12px 12px,
+      #faf9fd;
+  }
+
+  .d-board {
+    position: absolute;
+    left: 40px;
+    top: 22px;
+    width: 220px;
+    height: 146px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #ebe5f8,
+      0 10px 22px -16px rgba(24, 16, 43, 0.25);
+  }
+
+  .d-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .d-nav b {
+    width: 22px;
+    height: 7px;
+    border-radius: 4px;
+    background: #834dfb;
+  }
+
+  .d-nav i {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    background: #e6e1f0;
+  }
+
+  .d-nav i:first-of-type {
+    margin-left: auto;
+  }
+
+  .d-h1 {
+    width: 132px;
+    height: 9px;
+    margin-top: 14px;
+    border-radius: 3px;
+    background: #2a2140;
+  }
+
+  .d-h2 {
+    width: 96px;
+    height: 5px;
+    margin-top: 6px;
+    border-radius: 3px;
+    background: #d9d4e4;
+  }
+
+  .d-btn {
+    position: relative;
+    width: 58px;
+    height: 16px;
+    margin-top: 16px;
+  }
+
+  .d-btn__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: #6d2efa;
+  }
+
+  /* The selection: a 1px accent box with four handles, as a design tool draws it. */
+  .d-sel {
+    position: absolute;
+    inset: -4px;
+    border: 1px solid #834dfb;
+  }
+
+  .d-sel i {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #fff;
+    border: 1px solid #834dfb;
+  }
+
+  .d-sel i:nth-child(1) { left: -3px; top: -3px; }
+  .d-sel i:nth-child(2) { right: -3px; top: -3px; }
+  .d-sel i:nth-child(3) { left: -3px; bottom: -3px; }
+  .d-sel i:nth-child(4) { right: -3px; bottom: -3px; }
+
+  .d-tag {
+    position: absolute;
+    left: 64px;
+    top: 0;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 14px;
+    white-space: nowrap;
+    color: #fff;
+    background: #834dfb;
+  }
+
+  .d-cards {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .d-cards i {
+    flex: 1;
+    height: 34px;
+    border-radius: 6px;
+    background: #f3eeff;
+  }
+
+  .d-cursor {
+    position: absolute;
+    left: 108px;
+    top: 98px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .d-chip {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #e8e0fb,
+      0 10px 22px -14px rgba(24, 16, 43, 0.3);
+  }
+
+  .d-type {
+    right: 10px;
+    top: 10px;
+    gap: 6px;
+    padding: 6px 10px 6px 8px;
+  }
+
+  .d-type b {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    color: #6624fa;
+  }
+
+  .d-type span {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--c-muted);
+  }
+
+  .d-swatches {
+    left: 10px;
+    bottom: 16px;
+    gap: 5px;
+    padding: 7px 8px;
+  }
+
+  .d-swatches i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px rgba(24, 16, 43, 0.08);
+  }
+
+  /* --- Product Engineering: system architecture ---------------------------- */
+
+  .art--engineering {
+    background:
+      linear-gradient(90deg, #f4f1fb 1px, transparent 1px) 0 0 / 20px 20px,
+      linear-gradient(0deg, #f4f1fb 1px, transparent 1px) 0 0 / 20px 20px,
+      #fff;
+  }
+
+  .e-lines {
+    position: absolute;
+    inset: 0;
+  }
+
+  .e-lines path {
+    stroke: #c3aefc;
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .e-lines circle {
+    fill: #fff;
+    stroke: #834dfb;
+    stroke-width: 1.5;
+  }
+
+  .e-chip,
+  .e-api,
+  .e-base {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .e-chip {
+    top: 14px;
+    width: 104px;
+    height: 34px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #e8e0fb,
+      0 10px 22px -16px rgba(24, 16, 43, 0.3);
+  }
+
+  .e-web { left: 38px; }
+  .e-mob { left: 158px; }
+
+  .e-ico {
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: #6624fa;
+  }
+
+  .e-api {
+    left: 30px;
+    top: 82px;
+    width: 240px;
+    height: 34px;
+    border-radius: 10px;
+    color: #fff;
+    background: var(--grad-pill);
+    box-shadow: 0 12px 24px -14px rgba(102, 36, 250, 0.55);
+  }
+
+  .e-api .e-ico {
+    color: #fff;
+  }
+
+  .e-base {
+    top: 150px;
+    height: 32px;
+    gap: 6px;
+    border-radius: 9px;
+    font-weight: 500;
+    color: var(--c-ink);
+    background: #fff;
+    box-shadow: 0 0 0 1px #e8e0fb;
+  }
+
+  .e-base i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #834dfb;
+  }
+
+  .e-data { left: 17px; width: 70px; }
+  .e-integ { left: 97px; width: 104px; }
+  .e-cloud { left: 211px; width: 72px; }
+
+  /* --- AI & Automation: a live workflow ------------------------------------ */
+
+  .art--automation {
+    background:
+      radial-gradient(circle, #ece6fb 1px, transparent 1.2px) 0 0 / 14px 14px,
+      #fff;
+  }
+
+  .a-lines {
+    position: absolute;
+    inset: 0;
+  }
+
+  .a-lines path {
+    fill: none;
+    stroke: #c3aefc;
+    stroke-width: 1.5;
+  }
+
+  .a-lines circle {
+    fill: #834dfb;
+  }
+
+  .a-trigger {
+    position: absolute;
+    left: 6px;
+    top: 68px;
+    display: grid;
+    grid-template-columns: 24px auto;
+    column-gap: 7px;
+    align-items: center;
+    width: 88px;
+    height: 64px;
+    padding: 0 8px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #e8e0fb,
+      0 10px 22px -16px rgba(24, 16, 43, 0.3);
+  }
+
+  .a-ico {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 5px;
+    border-radius: 7px;
+    color: #6624fa;
+    background: var(--c-accent-tint);
+  }
+
+  .a-trigger b {
+    align-self: end;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 13px;
+    white-space: nowrap;
+  }
+
+  .a-trigger small {
+    align-self: start;
+    font-size: 9.5px;
+    line-height: 13px;
+    color: var(--c-muted);
+  }
+
+  .a-hub {
+    position: absolute;
+    left: 116px;
+    top: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 68px;
+  }
+
+  .a-node {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    padding: 20px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--grad-pill);
+    box-shadow:
+      0 0 0 7px rgba(131, 77, 251, 0.12),
+      0 0 0 15px rgba(131, 77, 251, 0.06),
+      0 14px 26px -12px rgba(102, 36, 250, 0.6);
+  }
+
+  .a-hub small {
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 13px;
+    color: #6624fa;
+  }
+
+  .a-out {
+    position: absolute;
+    left: 200px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 94px;
+    height: 30px;
+    padding-inline: 8px;
+    border-radius: 9px;
+    font-size: 10.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--c-ink);
+    background: #fff;
+    box-shadow: 0 0 0 1px #e8e0fb;
+  }
+
+  .a-out span {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    padding: 2px;
+    border-radius: 50%;
+    color: #fff;
+    background: #834dfb;
+  }
+
+  .a-out :global(svg) {
+    stroke-width: 3;
+  }
+
+  .a-out--1 { top: 42px; }
+  .a-out--2 { top: 85px; }
+  .a-out--3 { top: 128px; }
+
+  /* --- motion (looping while on screen; see the header) ------------------- */
+
+  /* Product Design, 6s: glide in, click, select, pick, glide out. */
+  .d-cursor {
+    animation: hsv-cursor 6s ease-in-out infinite;
+  }
+
+  @keyframes hsv-cursor {
+    0%, 6% { translate: 46px 36px; scale: 1; }
+    24% { translate: 0 0; scale: 1; }
+    27% { translate: 0 0; scale: 0.8; }
+    31%, 78% { translate: 0 0; scale: 1; }
+    96%, 100% { translate: 46px 36px; scale: 1; }
+  }
+
+  .d-btn__fill {
+    animation: hsv-press 6s ease-in-out infinite;
+  }
+
+  @keyframes hsv-press {
+    0%, 25%, 33%, 100% { scale: 1; }
+    28% { scale: 0.92; }
+  }
+
+  .d-sel,
+  .d-tag {
+    transform-origin: left center;
+    animation: hsv-select 6s ease-out infinite;
+  }
+
+  @keyframes hsv-select {
+    0%, 27% { opacity: 0; scale: 0.92; }
+    32%, 86% { opacity: 1; scale: 1; }
+    93%, 100% { opacity: 0; scale: 0.92; }
+  }
+
+  .d-swatches i:first-child {
+    animation: hsv-swatch 6s ease-out infinite;
+  }
+
+  @keyframes hsv-swatch {
+    0%, 38%, 94%, 100% { scale: 1; box-shadow: inset 0 0 0 1px rgba(24, 16, 43, 0.08); }
+    44%, 86% { scale: 1.12; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #834dfb; }
+  }
+
+  .d-type {
+    animation: hsv-float 6s ease-in-out infinite;
+  }
+
+  @keyframes hsv-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -4px; }
+  }
+
+  /* Product Engineering, 5s: down into the APIs, then out to the base. */
+  .e-pulse {
+    position: absolute;
+    top: 45px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #834dfb;
+    box-shadow: 0 0 0 3px rgba(131, 77, 251, 0.2);
+    opacity: 0;
+    animation: hsv-down 5s ease-in-out infinite;
+  }
+
+  .e-pulse--t1 { left: 87px; }
+  .e-pulse--t2 { left: 207px; animation-delay: 0.15s; }
+
+  .e-pulse--b1,
+  .e-pulse--b2,
+  .e-pulse--b3 {
+    top: 113px;
+    animation-name: hsv-down-late;
+  }
+
+  .e-pulse--b1 { left: 49px; }
+  .e-pulse--b2 { left: 146px; animation-delay: 0.12s; }
+  .e-pulse--b3 { left: 244px; animation-delay: 0.24s; }
+
+  @keyframes hsv-down {
+    0% { opacity: 0; translate: 0 0; }
+    4%, 24% { opacity: 1; }
+    26% { opacity: 1; translate: 0 34px; }
+    30%, 100% { opacity: 0; translate: 0 34px; }
+  }
+
+  @keyframes hsv-down-late {
+    0%, 40% { opacity: 0; translate: 0 0; }
+    44%, 64% { opacity: 1; }
+    66% { opacity: 1; translate: 0 34px; }
+    70%, 100% { opacity: 0; translate: 0 34px; }
+  }
+
+  .e-api::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 13px;
+    box-shadow:
+      0 0 0 2px rgba(161, 132, 249, 0.55),
+      0 0 22px 2px rgba(131, 77, 251, 0.4);
+    opacity: 0;
+    animation: hsv-api 5s ease-in-out infinite;
+  }
+
+  @keyframes hsv-api {
+    0%, 25% { opacity: 0; }
+    31%, 40% { opacity: 1; }
+    52%, 100% { opacity: 0; }
+  }
+
+  .e-base i {
+    animation: hsv-dot 5s ease-out infinite;
+  }
+
+  .e-integ i { animation-delay: 0.12s; }
+  .e-cloud i { animation-delay: 0.24s; }
+
+  @keyframes hsv-dot {
+    0%, 65%, 86%, 100% { scale: 1; box-shadow: 0 0 0 0 rgba(131, 77, 251, 0); }
+    70% { scale: 1.4; box-shadow: 0 0 0 4px rgba(131, 77, 251, 0.22); }
+  }
+
+  /* AI & Automation, 6s: ping, into the agent, three tasks tick in. */
+  .a-ico {
+    position: relative;
+  }
+
+  .a-ico::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px #a184f9;
+    opacity: 0;
+    animation: hsv-ping 6s ease-out infinite;
+  }
+
+  @keyframes hsv-ping {
+    0% { opacity: 0; scale: 1; }
+    2% { opacity: 0.9; scale: 1; }
+    16%, 100% { opacity: 0; scale: 1.7; }
+  }
+
+  .a-pulse {
+    position: absolute;
+    left: 91px;
+    top: 97px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #834dfb;
+    box-shadow: 0 0 0 3px rgba(131, 77, 251, 0.2);
+    opacity: 0;
+    animation: hsv-right 6s ease-in-out infinite;
+  }
+
+  @keyframes hsv-right {
+    0%, 10% { opacity: 0; translate: 0 0; }
+    13% { opacity: 1; translate: 0 0; }
+    21% { opacity: 1; translate: 22px 0; }
+    24%, 100% { opacity: 0; translate: 22px 0; }
+  }
+
+  /* The halo sits behind the node: the node is positioned so it paints over. */
+  .a-hub::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(131, 77, 251, 0.35);
+    opacity: 0;
+    animation: hsv-halo 6s ease-out infinite;
+  }
+
+  .a-node {
+    position: relative;
+    animation: hsv-breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes hsv-halo {
+    0%, 22% { opacity: 0; scale: 1; }
+    25% { opacity: 0.55; scale: 1; }
+    46%, 100% { opacity: 0; scale: 1.65; }
+  }
+
+  @keyframes hsv-breathe {
+    0%, 22%, 38%, 100% { scale: 1; }
+    29% { scale: 1.07; }
+  }
+
+  .a-out {
+    animation: hsv-out 6s ease-out infinite both;
+  }
+
+  .a-out span {
+    animation: hsv-tick 6s ease-out infinite both;
+  }
+
+  .a-out--2,
+  .a-out--2 span {
+    animation-delay: 0.45s;
+  }
+
+  .a-out--3,
+  .a-out--3 span {
+    animation-delay: 0.9s;
+  }
+
+  @keyframes hsv-out {
+    0%, 33% { opacity: 0.35; translate: -6px 0; }
+    39%, 86% { opacity: 1; translate: 0 0; }
+    94%, 100% { opacity: 0.35; translate: -6px 0; }
+  }
+
+  @keyframes hsv-tick {
+    0%, 35% { scale: 0; }
+    41% { scale: 1.15; }
+    45%, 86% { scale: 1; }
+    94%, 100% { scale: 0; }
+  }
+
+  .hsv :global(.win__live i) {
+    animation: hsv-live 2s ease-in-out infinite;
+  }
+
+  @keyframes hsv-live {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
+    50% { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.04); }
+  }
+
+  /* Off screen, everything holds where it is. */
+  .hsv.is-idle .art *,
+  .hsv.is-idle .art *::before,
+  .hsv.is-idle .art *::after,
+  .hsv.is-idle :global(.win__live i) {
+    animation-play-state: paused;
+  }
+
+  /* Reduced motion: no animation at all, so each picture rests on its
+     finished frame (the global rule would only shorten the loops). */
+  @media (prefers-reduced-motion: reduce) {
+    .art *,
+    .art *::before,
+    .art *::after,
+    .hsv :global(.win__live i) {
+      animation: none !important;
+    }
+  }
+
+  /* --- copy and footer ----------------------------------------------------- */
+
+  .hsv__copy {
+    padding: 24px 24px 0;
+  }
+
+  .hsv__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-lg);
+    line-height: 32px;
+    letter-spacing: -0.5px;
+    color: var(--c-heading);
+  }
+
+  .hsv__body {
+    margin-top: 8px;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  .hsv__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    padding: 20px 24px 0;
+    list-style: none;
+  }
+
+  .hsv__chips li {
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    color: #4b2bb3;
+    background: #f6f2ff;
+    box-shadow: inset 0 0 0 1px #e9e0ff;
+  }
+
+  .hsv__foot {
+    margin-top: 24px;
+    padding: 16px 24px 20px;
+    border-top: 1px solid #f0ebfb;
+  }
+
+  .hsv__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 22px;
+    color: #6624fa;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+
+  .hsv__link :global(.icon) {
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hsv__link:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .hsv__link:hover :global(.icon) {
+      translate: 3px 0;
+    }
+  }
+
+  .hsv__link:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* --- 701-1139: one card per row, picture left ---------------------------- */
+
+  @media (max-width: 1139px) {
+    .hsv__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      max-width: 860px;
+    }
+
+    /* Picture left across all three rows; name, chips and footer stacked
+       beside it. */
+    .hsv__card {
+      grid-row: auto;
+      grid-template-columns: 340px minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .hsv__card + .hsv__card::before {
+      display: none;
+    }
+
+    .hsv__plate {
+      grid-row: 1 / -1;
+      height: auto;
+      min-height: 268px;
+      margin: 8px 0 8px 8px;
+    }
+
+    .hsv__copy {
+      padding: 28px 32px 0;
+    }
+
+    .hsv__chips {
+      padding-inline: 32px;
+    }
+
+    .hsv__foot {
+      padding-inline: 32px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hsv__inner {
+      gap: 40px;
+    }
+  }
+
+  /* --- <= 700: picture above the copy -------------------------------------- */
+
+  @media (max-width: 700px) {
+    .hsv__list {
+      gap: 20px;
+      max-width: 480px;
+    }
+
+    .hsv__card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hsv__plate {
+      width: auto;
+      height: 248px;
+      min-height: 0;
+      margin: 8px 8px 0;
+      padding-top: 24px;
+    }
+
+    .hsv__copy {
+      padding: 20px 20px 0;
+    }
+
+    .hsv__chips {
+      padding: 16px 20px 0;
+    }
+
+    .hsv__foot {
+      margin-top: 20px;
+      padding: 14px 20px 18px;
+    }
+
+    .hsv__name {
+      font-size: var(--fs-md);
+      line-height: 28px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .hsv__plate :global(.hsv__win) {
+      scale: 0.9;
+      transform-origin: 50% 100%;
+    }
+  }
+</style>

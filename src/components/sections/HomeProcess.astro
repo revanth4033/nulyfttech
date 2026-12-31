@@ -1,0 +1,177 @@
+---
+import SectionHeader from "../ui/SectionHeader.astro";
+import { process } from "../../data/homeStory";
+
+/**
+ * How we work — "How would we work together?" One process, five steps
+ * (Product Engineering's, word for word), replacing the old Why and Shaping
+ * sections, which said "partner" and "challenge to progress" in the
+ * abstract. Desktop: a numbered rail across; below 1100 it runs down the
+ * left as a timeline.
+ */
+---
+
+<section class="hpr" data-section="home-process">
+  <div class="hpr__inner container">
+    <SectionHeader title={process.title} body={process.body} />
+
+    <ol class="hpr__steps">
+      {
+        process.steps.map((s, i) => (
+          <li class="hpr__step" data-animate>
+            <span class="hpr__num" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <h3 class="hpr__title">{s.title}</h3>
+            <p class="hpr__body">{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .hpr {
+    padding-block: var(--section-y);
+  }
+
+  .hpr__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .hpr__steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 32px;
+    width: 100%;
+    list-style: none;
+  }
+
+  /* The rail through the numbers: from the first disc's centre to the last. */
+  .hpr__steps::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    right: calc((100% - 4 * 32px) / 5 - 22px);
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--c-accent), #d5c3fe);
+  }
+
+  .hpr__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hpr__num {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1;
+    color: #6624fa;
+    background: var(--c-surface);
+    box-shadow: inset 0 0 0 1.5px var(--c-accent);
+  }
+
+  .hpr__title {
+    margin-top: 24px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-md);
+    line-height: 28px;
+    letter-spacing: -0.4px;
+    color: var(--c-heading);
+  }
+
+  .hpr__body {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 23px;
+    letter-spacing: var(--tr-body);
+    color: var(--c-muted);
+  }
+
+  /* --- < 1100: a timeline down the left ---------------------------------- */
+
+  @media (max-width: 1099px) {
+    .hpr__steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+      max-width: 640px;
+    }
+
+    .hpr__steps::before {
+      top: 22px;
+      bottom: 22px;
+      left: 21.25px;
+      right: auto;
+      width: 1.5px;
+      height: auto;
+      background: linear-gradient(180deg, var(--c-accent), #d5c3fe);
+    }
+
+    .hpr__step {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      column-gap: 24px;
+      align-items: start;
+    }
+
+    .hpr__num {
+      grid-row: span 2;
+    }
+
+    .hpr__title {
+      margin-top: 8px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hpr__inner {
+      gap: 40px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hpr__steps {
+      gap: 28px;
+    }
+
+    .hpr__step {
+      column-gap: 16px;
+    }
+
+    .hpr__num {
+      width: 40px;
+      height: 40px;
+      font-size: 14px;
+    }
+
+    .hpr__steps::before {
+      top: 20px;
+      bottom: 20px;
+      left: 19.25px;
+    }
+
+    .hpr__step {
+      grid-template-columns: 40px minmax(0, 1fr);
+    }
+
+    .hpr__title {
+      font-size: 18px;
+      line-height: 24px;
+    }
+  }
+</style>
