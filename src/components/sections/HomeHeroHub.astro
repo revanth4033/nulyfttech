@@ -301,6 +301,7 @@ const { challenges, solutions } = hero;
     position: relative;
     isolation: isolate;
     justify-content: center;
+    text-align: center;
     color: #fff;
     background: var(--grad-pill);
     box-shadow:
@@ -464,53 +465,112 @@ const { challenges, solutions } = hero;
     }
   }
 
-  /* --- < 1180: the picture stacks — challenges, the mark, what we build --- */
+  /* --- < 1180: the picture becomes three answered rows -------------------
+     The desktop reads left to right: each challenge is answered by the
+     capability beside it, through the mark. Stacking the two lists lost
+     that, so below 1180 the mark sits on top and the cards pair up row by
+     row — challenge left, answer right — on one grid (the lists and their
+     items become `display: contents`). The script draws a spine from the
+     mark down the middle, each challenge's dashed line into it and a solid
+     line out to its answer. The buttons move up under the copy, so the
+     call to action is on the first screen. */
 
   @media (max-width: 1179px) {
-    .hhub__map {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 72px;
-      height: auto;
-      margin-block: 24px 16px;
+    .hhub__actions {
+      order: 1;
     }
 
-    .hhub__side {
-      width: min(100%, 420px);
+    .hhub__map {
+      order: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+      grid-auto-rows: auto;
+      align-items: stretch;
+      row-gap: 14px;
+      width: min(100%, 640px);
+      height: auto;
+      margin: 24px auto 0;
+    }
+
+    .hhub__side,
+    .hhub__cards,
+    .hhub__side--out li {
+      display: contents;
+    }
+
+    .hhub__hub {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin-bottom: 52px;
     }
 
     .hhub__label {
       position: static;
-      margin-bottom: 14px;
+      grid-row: 2;
+      margin-bottom: 2px;
+      font-size: 16px;
+      line-height: 22px;
     }
+
+    .hhub__side--in .hhub__label { grid-column: 1; }
+    .hhub__side--out .hhub__label { grid-column: 3; }
+
+    .hhub__side--in .hhub__card:nth-child(1),
+    .hhub__side--out li:nth-child(1) .hhub__card { grid-row: 3; }
+    .hhub__side--in .hhub__card:nth-child(2),
+    .hhub__side--out li:nth-child(2) .hhub__card { grid-row: 4; }
+    .hhub__side--in .hhub__card:nth-child(3),
+    .hhub__side--out li:nth-child(3) .hhub__card { grid-row: 5; }
+
+    .hhub__side--in .hhub__card { grid-column: 1; }
+    .hhub__side--out .hhub__card { grid-column: 3; }
 
     .hhub__card,
     .hhub__side--in .hhub__card,
     .hhub__side--in .hhub__card:nth-child(2),
     .hhub__side--out li:nth-child(2) .hhub__card {
-      width: 100%;
+      width: auto;
+      min-height: 64px;
       margin-left: 0;
+      padding: 12px 16px;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 19px;
+    }
+
+    .hhub__hub,
+    .hhub__tile {
+      width: 84px;
+      height: 84px;
+    }
+
+    .hhub__tile {
+      border-radius: 22px;
+    }
+
+    .hhub__tile :global(.icon) {
+      --icon-w: 40px !important;
+      --icon-h: 29px !important;
     }
 
     .hhub__ring--outer {
-      width: 220px;
-      height: 220px;
+      width: 200px;
+      height: 200px;
     }
 
     .hhub__ring--inner {
-      width: 160px;
-      height: 160px;
+      width: 144px;
+      height: 144px;
     }
 
     .hhub__rays {
       width: 900px;
-      height: 900px;
+      height: 700px;
     }
 
     .hhub__glow {
       width: 420px;
-      height: 420px;
+      height: 360px;
     }
   }
 
@@ -522,6 +582,12 @@ const { challenges, solutions } = hero;
     .hhub__title {
       font-size: 34px;
       letter-spacing: -1px;
+    }
+
+    /* Each sentence balances on its own lines, so neither leaves a word
+       stranded ("them." alone at 600). */
+    .hhub__title span {
+      text-wrap: balance;
     }
 
     .hhub__body {
@@ -566,41 +632,102 @@ const { challenges, solutions } = hero;
     }
 
     .hhub__map {
-      gap: 60px;
+      grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+      row-gap: 10px;
+      margin-top: 16px;
     }
 
-    .hhub__card {
-      min-height: 52px;
-      font-size: 14px;
-    }
-
-    .hhub__label {
-      font-size: 17px;
+    .hhub__hub {
+      margin-bottom: 44px;
     }
 
     .hhub__hub,
     .hhub__tile {
-      width: 84px;
-      height: 84px;
+      width: 72px;
+      height: 72px;
     }
 
     .hhub__tile {
-      border-radius: 22px;
+      border-radius: 20px;
     }
 
     .hhub__tile :global(.icon) {
-      --icon-w: 40px !important;
-      --icon-h: 29px !important;
+      --icon-w: 34px !important;
+      --icon-h: 25px !important;
     }
 
     .hhub__ring--outer {
-      width: 196px;
-      height: 196px;
+      width: 168px;
+      height: 168px;
     }
 
     .hhub__ring--inner {
-      width: 144px;
-      height: 144px;
+      width: 120px;
+      height: 120px;
+    }
+
+    .hhub__label {
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    .hhub__card,
+    .hhub__side--in .hhub__card,
+    .hhub__side--in .hhub__card:nth-child(2),
+    .hhub__side--out li:nth-child(2) .hhub__card {
+      min-height: 60px;
+      padding: 10px 12px;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 18px;
+      border-radius: 12px;
+    }
+
+    .hhub__dot {
+      width: 16px;
+      height: 16px;
+    }
+
+    .hhub__dot::after {
+      inset: 4.5px;
+    }
+
+    .hhub__card--out :global(.icon) {
+      --icon-w: 16px !important;
+      --icon-h: 16px !important;
+    }
+  }
+
+  /* Narrow phones: the words need the whole card, so the dot and the tick go
+     (the line's own port still marks each side). */
+  @media (max-width: 400px) {
+    .hhub__map {
+      grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+    }
+
+    .hhub__dot,
+    .hhub__card--out :global(.icon) {
+      display: none;
+    }
+
+    .hhub__card,
+    .hhub__side--in .hhub__card,
+    .hhub__side--in .hhub__card:nth-child(2),
+    .hhub__side--out li:nth-child(2) .hhub__card {
+      font-size: 13px;
+      padding-inline: 12px;
+    }
+  }
+
+  /* Too narrow for the two buttons side by side: one per row, full width. */
+  @media (max-width: 360px) {
+    .hhub__actions {
+      flex-direction: column;
+    }
+
+    .hhub__actions :global(.pill) {
+      justify-content: center;
+      width: 100%;
     }
   }
 
@@ -618,9 +745,9 @@ const { challenges, solutions } = hero;
    *
    * Desktop: on each side a trunk runs along the mark's centre line from the
    * middle card to the tile, and the top and bottom cards branch into it with
-   * rounded elbows (a joint dot where they meet). Stacked: one line from the
-   * challenges down into the mark, and one from the mark down to what we
-   * build. Positions are taken relative to the picture, so the reveal's
+   * rounded elbows (a joint dot where they meet). Below 1180 (answered rows):
+   * a spine from the mark down the middle, each challenge dashed into it and
+   * each answer solid out of it. Positions are taken relative to the picture, so the reveal's
    * translate on it moves everything together. Not motion — drawn under
    * reduced motion too.
    */
@@ -662,12 +789,21 @@ const { challenges, solutions } = hero;
       const cy = t.t + t.h / 2;
 
       if (stacked.matches) {
-        const lastIn = box(ins[ins.length - 1]);
-        const firstOutLabel = box(outs[0].closest(".hhub__side")!.querySelector(".hhub__label")!);
-        line(`M${cx} ${lastIn.b} V${t.t}`, "in");
-        port(cx, lastIn.b, "in");
-        line(`M${cx} ${t.b} V${firstOutLabel.t - 10}`, "out");
-        port(cx, firstOutLabel.t - 10, "out");
+        // Answered rows: a spine from the mark down the middle column; each
+        // challenge runs (dashed) into it, each answer (solid) out of it.
+        const a = ins.map(box);
+        const b = outs.map(box);
+        const sx = (a[0].r + b[0].l) / 2;
+        const rows = a.map((c) => c.t + c.h / 2);
+        line(`M${sx} ${t.b} V${rows[rows.length - 1]}`, "out");
+        port(sx, t.b, "out");
+        rows.forEach((y, i) => {
+          line(`M${a[i].r} ${y} H${sx}`, "in");
+          port(a[i].r, y, "in");
+          line(`M${sx} ${y} H${b[i].l}`, "out");
+          port(b[i].l, y, "out");
+          joint(sx, y, "out");
+        });
         return;
       }
 

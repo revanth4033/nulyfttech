@@ -601,6 +601,36 @@ sit on dark tiles because six of the AI page's logos are drawn in white for
 its dark band — on a light chip they vanish. Swept 1440 -> 320 with no
 sideways scroll.
 
+**The new home story on tablet and phone (31 Dec 2026, awaiting the
+user's review in local — not pushed).** Each section redesigned for the
+width, 1440 untouched:
+
+- **Hero, below 1180: answered rows.** The buttons move up under the copy,
+  the mark sits on top, and the map becomes a three-column grid
+  (`display: contents` on the sides, cards and `li`s so every card is a grid
+  item): challenge left, the capability that answers it right, row n beside
+  row n, the two labels heading their columns. The script's stacked branch
+  draws one spine down the middle gap from the tile's foot, a dashed line in
+  from each challenge and a solid one out to its answer. Gap 48 / 44 (<=560)
+  / 36 (<=400, where the card dots and icons go). Buttons stack full width
+  at <=360; each title sentence balances on its own lines. 390: 831 tall
+  (was 1153).
+- **Selected work, <= 900: one card per project** — the screen on a dotted
+  lavender plate (a browser runs off the plate's foot, the phone pair stands
+  whole), the copy under it; phone type at <= 700 (summary 15/23, points
+  14/21). Was a 2,576px column of desktop-sized text at 390.
+- **Section headers**: `SectionHeader` takes `phone="readable"` (24/15 on
+  phones) and the home story uses it — the default `compact` 20/12 is the
+  old home's Figma mobile size and is left for the pages built from it.
+  The FAQ head matches by hand.
+- **FAQ, <= 900**: the head centres like every other header and its button
+  is hidden — the CTA card right below says "Start a conversation" too.
+- What we do, Industries, How we work, What we build with, Built by nuLyft
+  and the CTA + footer were already laid out for phones and are unchanged
+  apart from the header size. Industries swipes natively (checked with CDP
+  touch gestures: one swipe moves 280, one column) and every `data-animate`
+  reveals under touch scrolling.
+
 `src/pages/home-previous.astro` is the redesigned home page as it stood
 before that; the one before it lives on
 at `/home-old` (`pages/home-old.astro`, untouched). Five sections plus the

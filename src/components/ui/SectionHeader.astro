@@ -17,13 +17,17 @@ interface Props {
   tone?: "light" | "dark";
   /** `lg` is the 40px section heading; `md` is the 32px one (Talent stats). */
   size?: "lg" | "md";
+  /** Phone sizes. `compact` (default) is the 20/12 the old home's Figma
+   *  mobile frames draw; `readable` (the new home story) is 24/15 — a body
+   *  at 12px was too small to read on a phone. */
+  phone?: "compact" | "readable";
   class?: string;
 }
 
-const { eyebrow, title, body, tone = "light", size = "lg", class: className } = Astro.props;
+const { eyebrow, title, body, tone = "light", size = "lg", phone = "compact", class: className } = Astro.props;
 ---
 
-<header class:list={["head", `head--${tone}`, `head--${size}`, className]}>
+<header class:list={["head", `head--${tone}`, `head--${size}`, `head--phone-${phone}`, className]}>
   <div class="head__top">
     {
       eyebrow && (
@@ -108,6 +112,21 @@ const { eyebrow, title, body, tone = "light", size = "lg", class: className } = 
     .head__body {
       font-size: 12px;
       line-height: 18px;
+    }
+
+    .head--phone-readable {
+      gap: 12px;
+    }
+
+    .head--phone-readable .head__title {
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.6px;
+    }
+
+    .head--phone-readable .head__body {
+      font-size: 15px;
+      line-height: 23px;
     }
   }
 </style>

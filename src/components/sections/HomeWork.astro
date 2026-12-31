@@ -14,12 +14,18 @@ import { productPath } from "../../data/products";
  *
  * Screens render through nuLyft Work's own `ShowcaseShot`, so the frame,
  * crop and shadow match the project pages they link to.
+ *
+ * Tablets and phones (<= 900): each project becomes one card — its screen on a lavender
+ * plate at the top (a browser runs off the plate's foot, the phone pair
+ * stands whole), the copy under it at phone sizes — so three projects read
+ * as three pieces rather than one long column of text. Same shape as Built
+ * by nuLyft's card.
  */
 ---
 
 <section class="hwk" data-section="home-work">
   <div class="hwk__inner container">
-    <SectionHeader title={work.title} body={work.body} />
+    <SectionHeader phone="readable" title={work.title} body={work.body} />
 
     <ol class="hwk__list">
       {
@@ -267,19 +273,141 @@ import { productPath } from "../../data/products";
     }
   }
 
-  @media (max-width: 560px) {
+  /* --- <= 900: one card per project ---------------------------------------- */
+
+  @media (max-width: 900px) {
     .hwk__list {
-      gap: 56px;
+      gap: 24px;
+    }
+
+    .hwk__row {
+      position: relative;
+      gap: 0;
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--c-surface);
+      box-shadow: 0 16px 36px -28px rgba(24, 16, 43, 0.3);
+    }
+
+    /* The ring is an overlay: the plate would paint over an inset one. */
+    .hwk__row::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--c-eyebrow-border);
+      pointer-events: none;
+    }
+
+    .hwk__media {
+      background:
+        radial-gradient(circle, rgba(131, 77, 251, 0.14) 1px, transparent 1.5px) 0 0 / 16px 16px,
+        #f7f4ff;
+      border-bottom: 1px solid var(--c-eyebrow-border);
+    }
+
+    .hwk__media--browser :global(.shot__frame) {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .hwk__media {
+      padding: 32px 32px 0;
+    }
+
+    .hwk__media--phone {
+      padding-bottom: 32px;
+    }
+
+    .hwk__copy {
+      max-width: none;
+      padding: 28px 32px 32px;
+    }
+  }
+
+  /* --- phones: tighter plate and copy, phone-sized type ---------------------- */
+
+  @media (max-width: 700px) {
+    .hwk__inner {
+      gap: 40px;
+    }
+
+    .hwk__list {
+      gap: 20px;
+    }
+
+    .hwk__media {
+      padding: 20px 20px 0;
+    }
+
+    .hwk__media--phone {
+      padding-bottom: 20px;
+    }
+
+    .hwk__copy {
+      padding: 22px 20px 24px;
+    }
+
+    .hwk__meta {
+      font-size: 13px;
+      line-height: 18px;
     }
 
     .hwk__name {
+      margin-top: 8px;
       font-size: 24px;
       letter-spacing: -0.6px;
     }
 
+    .hwk__client {
+      margin-top: 2px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
     .hwk__summary {
-      font-size: var(--fs-body);
-      line-height: var(--lh-body);
+      margin-top: 14px;
+      font-size: 15px;
+      line-height: 23px;
+      letter-spacing: 0;
+    }
+
+    .hwk__points {
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .hwk__points li {
+      gap: 8px;
+      font-size: 14px;
+      line-height: 21px;
+    }
+
+    .hwk__points :global(.icon) {
+      width: 18px;
+      height: 18px;
+      margin-top: 1.5px;
+    }
+
+    .hwk__link {
+      margin-top: 20px;
+      font-size: 15px;
+      line-height: 22px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .hwk__media {
+      padding: 16px 16px 0;
+    }
+
+    .hwk__media--phone {
+      gap: 12px;
+      padding-bottom: 16px;
+    }
+
+    .hwk__copy {
+      padding: 20px 16px 22px;
     }
   }
 </style>

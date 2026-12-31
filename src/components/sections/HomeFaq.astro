@@ -9,6 +9,11 @@ import { faq } from "../../data/homeStory";
  *
  * Native <details>: opens and closes with no script, keyboard and screen
  * reader behaviour for free, and works with JS off. The first is open.
+ *
+ * <= 900 the two columns stack and the heading centres like every other
+ * section header on the page; its button is dropped there, because the CTA
+ * card directly below carries the same "Start a conversation" and two in a
+ * row read as a stutter.
  */
 ---
 
@@ -168,6 +173,16 @@ import { faq } from "../../data/homeStory";
     .hfq__inner {
       grid-template-columns: minmax(0, 1fr);
       gap: 32px;
+      max-width: 720px;
+    }
+
+    .hfq__head {
+      align-items: center;
+      text-align: center;
+    }
+
+    .hfq__action {
+      display: none;
     }
 
     .hfq__title {
@@ -176,20 +191,38 @@ import { faq } from "../../data/homeStory";
     }
   }
 
+  /* Phones: the readable header size the other home sections use (24/15). */
   @media (max-width: 560px) {
+    .hfq__inner {
+      gap: 24px;
+    }
+
+    .hfq__head {
+      gap: 12px;
+    }
+
     .hfq__title {
-      font-size: 20px;
-      letter-spacing: -0.5px;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.6px;
     }
 
     .hfq__body {
-      font-size: var(--fs-sm);
-      line-height: 20px;
+      font-size: 15px;
+      line-height: 23px;
     }
 
     .hfq__q {
+      gap: 16px;
       padding-block: 18px;
-      font-size: 17px;
+      font-size: 16px;
+      line-height: 23px;
+      letter-spacing: -0.2px;
+    }
+
+    .hfq__a {
+      padding-bottom: 20px;
+      font-size: 15px;
       line-height: 24px;
     }
   }
